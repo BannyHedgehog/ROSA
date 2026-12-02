@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Роса — умный полив домашних цветов и букетов" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23169C57'/%3E%3Cpath d='M32 12C32 12 16 29.8 16 40.5a16 16 0 0 0 32 0C48 29.8 32 12 32 12Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <title>Роса — умный полив цветов</title>
+  <style>
+    :root{--canvas:#E9EDEF;--bg:#F5F5F7;--surface:#FFFFFF;--surface-soft:#EFEFF2;--surface-glass:rgba(255,255,255,.84);--border:rgba(15,23,20,.07);--border-strong:rgba(15,23,20,.13);--text:#111814;--text-2:#5B6961;--text-3:#89978F;--accent:#169C57;--accent-soft:rgba(22,156,87,.11);--accent-glow:rgba(22,156,87,.28);--amber:#D97706;--amber-soft:rgba(217,119,6,.12);--crimson:#DC2626;--crimson-soft:rgba(220,38,38,.11);--blue:#2563EB;--blue-soft:rgba(37,99,235,.11);--violet:#7C3AED;--violet-soft:rgba(124,58,237,.11);--rose:#E11D48;--rose-soft:rgba(225,29,72,.11);--shadow-shell:0 28px 80px rgba(10,20,14,.13),0 4px 16px rgba(10,20,14,.05);--shadow-card:0 1px 2px rgba(10,20,14,.03),0 6px 18px rgba(10,20,14,.03);--shadow-dock:0 12px 32px rgba(10,20,14,.12),0 2px 8px rgba(10,20,14,.05);--r-card:22px;--r-pill:999px;--ease-spring:cubic-bezier(.22,1,.36,1);--ease-snap:cubic-bezier(.34,1.56,.64,1)}
+    body[data-theme="dark"]{--canvas:#040605;--bg:#0A0D0B;--surface:#151B17;--surface-soft:#1F2822;--surface-glass:rgba(21,27,23,.86);--border:rgba(255,255,255,.075);--border-strong:rgba(255,255,255,.15);--text:#F2F7F4;--text-2:#97A89E;--text-3:#64756B;--accent:#30D158;--accent-soft:rgba(48,209,88,.14);--accent-glow:rgba(48,209,88,.32);--amber:#FF9F0A;--amber-soft:rgba(255,159,10,.15);--crimson:#FF453A;--crimson-soft:rgba(255,69,58,.15);--blue:#0A84FF;--blue-soft:rgba(10,132,255,.16);--violet:#BF5AF2;--violet-soft:rgba(191,90,242,.16);--rose:#FF375F;--rose-soft:rgba(255,55,95,.16);--shadow-shell:0 32px 96px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.08);--shadow-card:0 2px 10px rgba(0,0,0,.25);--shadow-dock:0 16px 38px rgba(0,0,0,.58)}
+    *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+    button,input{font-family:inherit}.tabular{font-variant-numeric:tabular-nums}.hidden{display:none!important}
+    .stage{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px;background:radial-gradient(620px 380px at 50% -80px,var(--accent-soft),transparent 72%),var(--canvas)}
+    .device{position:relative;width:100%;max-width:420px;min-height:calc(100vh - 40px);background:var(--bg);border-radius:38px;border:1px solid var(--border-strong);box-shadow:var(--shadow-shell);overflow:hidden;display:flex;flex-direction:column}
+    @media(max-width:480px){.stage{padding:0;background:var(--bg)}.device{max-width:100%;min-height:100dvh;border-radius:0;border:none;box-shadow:none}}
+    .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 12px;background:var(--surface-glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+    .brand{display:flex;align-items:center;gap:9px}.brand-mark{width:26px;height:26px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;flex-shrink:0}
+    .brand-name{font-size:20px;font-weight:700;letter-spacing:-.03em}.plus-dot{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:var(--r-pill);letter-spacing:.01em}
+    .icon-top-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface-soft);color:var(--text-2);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease-snap),background .18s ease,color .18s ease}
+    .icon-top-btn:active{transform:scale(.9);color:var(--text)}
+    .content{flex:1;padding:4px 16px 118px;display:flex;flex-direction:column;gap:13px}
+    .demo-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border-radius:16px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;color:var(--text-2)}
+    .demo-strip button{border:none;background:var(--surface-soft);color:var(--text);font-size:12px;font-weight:600;padding:5px 10px;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap}
+    .hero{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:16px 18px;box-shadow:var(--shadow-card);display:flex;align-items:center;gap:16px;overflow:hidden;transition:background .35s ease}
+    .hero.calm{background:radial-gradient(240px 150px at 0% 50%,var(--accent-soft),transparent 72%),var(--surface)}
+    .ring-wrap{position:relative;width:68px;height:68px;flex-shrink:0;display:grid;place-items:center}.ring-svg{width:68px;height:68px;transform:rotate(-90deg)}
+    .ring-track{fill:none;stroke:var(--surface-soft);stroke-width:7}.ring-fill{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .65s var(--ease-spring),stroke .3s ease}
+    .ring-wrap.pulse .ring-svg{animation:ringPulse .55s var(--ease-snap)}@keyframes ringPulse{0%{transform:rotate(-90deg) scale(1)}45%{transform:rotate(-90deg) scale(1.1)}100%{transform:rotate(-90deg) scale(1)}}
+    .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none;opacity:0;animation:sparkFly .72s var(--ease-spring) forwards}
+    @keyframes sparkFly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(1.1);opacity:0}}
+    .ring-val{position:absolute;font-size:15px;font-weight:700;letter-spacing:-.03em}.hero-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+    .hero-title{font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.2}.hero-sub{font-size:13px;color:var(--text-2);line-height:1.35}
+    .water-all-btn{margin-top:6px;align-self:flex-start;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;padding:7px 14px;border-radius:var(--r-pill);cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 16px var(--accent-glow);transition:transform .16s var(--ease-snap)}
+    .water-all-btn:active{transform:scale(.94)}
+    .pills-scroll{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:1px 0}.pills-scroll::-webkit-scrollbar{display:none}
+    .pill-tab{border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:var(--r-pill);padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .18s ease,color .18s ease,border-color .18s ease}
+    .pill-tab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+    .section-label{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);padding:4px 4px 0}
+    .plant-group{display:flex;flex-direction:column;gap:9px}.swipe-shell{position:relative;border-radius:var(--r-card);overflow:hidden}
+    .swipe-bg{position:absolute;inset:0;border-radius:var(--r-card);background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;padding-left:20px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .16s ease}
+    .swipe-bg.fert{background:var(--violet)}
+    .plant-card{position:relative;z-index:1;display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-card);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .28s var(--ease-spring),opacity .22s ease,background .22s ease}
+    .plant-card.is-dragging{transition:none}.plant-card.quiet{opacity:.86}.plant-card.wave{animation:cardWave .34s var(--ease-spring)}
+    @keyframes cardWave{0%{transform:scale(1)}45%{transform:scale(.98);background:var(--accent-soft)}100%{transform:scale(1)}}
+    .bot-icon{width:44px;height:44px;border-radius:15px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+    .bot-icon.amber{background:var(--amber-soft);color:var(--amber)}.bot-icon.crimson{background:var(--crimson-soft);color:var(--crimson)}.bot-icon.violet{background:var(--violet-soft);color:var(--violet)}.bot-icon.rose{background:var(--rose-soft);color:var(--rose)}
+    .plant-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.plant-name-row{display:flex;align-items:center;gap:6px;min-width:0}
+    .plant-name{font-size:15px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plant-nick{font-weight:500;color:var(--text-2)}
+    .plant-meta{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .st-word{font-weight:600}.st-word.overdue{color:var(--crimson)}.st-word.due{color:var(--amber)}.st-word.ok{color:var(--accent)}.st-word.fert{color:var(--violet)}
+    .hydro-track{width:100%;height:4px;border-radius:99px;background:var(--surface-soft);overflow:hidden;margin-top:2px}.hydro-bar{height:100%;border-radius:99px;background:var(--accent);transition:width .45s var(--ease-spring)}
+    .hydro-bar.amber,.hydro-bar.due{background:var(--amber)}.hydro-bar.overdue{background:var(--crimson)}
+    .water-trigger{width:44px;height:44px;border-radius:50%;border:none;display:grid;place-items:center;flex-shrink:0;cursor:pointer;transition:transform .16s var(--ease-snap),background .18s ease,color .18s ease}
+    .water-trigger:active{transform:scale(.88)}.water-trigger.overdue{background:var(--crimson);color:#fff;box-shadow:0 6px 16px rgba(220,38,38,.28)}.water-trigger.due{background:var(--accent);color:#fff;box-shadow:0 6px 16px var(--accent-glow)}
+    .water-trigger.soon{background:var(--surface-soft);color:var(--text-2)}.water-trigger.done{background:var(--accent-soft);color:var(--accent)}.water-trigger.fert{background:var(--violet);color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.32)}
+    .water-trigger.pop{animation:trigPop .34s var(--ease-snap)}@keyframes trigPop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+    .empty-state{background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:var(--shadow-card)}
+    .sitter-day-head{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);padding:6px 4px 0}
+    .sitter-cta{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card)}
+    .dock-wrap{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:312px;z-index:35;pointer-events:none}
+    .dock-pill{position:relative;width:100%;height:62px;padding:5px 8px;border-radius:31px;background:var(--surface-glass);backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);border:1px solid var(--border-strong);box-shadow:var(--shadow-dock);display:grid;grid-template-columns:1fr 82px 1fr;align-items:center;gap:4px;pointer-events:auto}
+    .dock-btn{height:50px;border:none;background:transparent;color:var(--text-2);border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer;transition:background .18s ease,color .18s ease,transform .14s var(--ease-snap)}
+    .dock-btn:active{transform:scale(.92);background:var(--surface-soft)}.dock-center-slot{display:flex;align-items:center;justify-content:center;height:100%}
+    .dock-add{width:66px;height:66px;margin-top:-18px;border-radius:50%;border:4px solid var(--bg);background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px var(--accent-glow);transition:transform .18s var(--ease-snap)}
+    .dock-add:active{transform:scale(.9)}
+    .sheet-backdrop{position:fixed;inset:0;z-index:60;background:rgba(5,10,8,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .22s ease}
+    .sheet-backdrop.open{opacity:1;pointer-events:auto}
+    .sheet{width:100%;max-width:420px;max-height:88dvh;background:var(--surface);border-top-left-radius:28px;border-top-right-radius:28px;border-top:1px solid var(--border-strong);padding:10px 18px max(24px,env(safe-area-inset-bottom));overflow-y:auto;transform:translateY(100%);transition:transform .34s var(--ease-spring);display:flex;flex-direction:column;gap:14px}
+    .sheet-backdrop.open .sheet{transform:translateY(0)}.sheet-handle{width:36px;height:4px;border-radius:99px;background:var(--border-strong);margin:0 auto 2px;flex-shrink:0}
+    .row{display:flex;align-items:center;gap:8px}.row.between{justify-content:space-between}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .sheet-title{font-size:19px;font-weight:700;letter-spacing:-.025em;margin:0}.muted-copy{font-size:13px;color:var(--text-2);line-height:1.45;margin:0}
+    .icon-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--surface-soft);color:var(--text-2);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+    .btn{width:100%;min-height:46px;border:none;border-radius:15px;font-size:14.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;transition:transform .15s var(--ease-snap),opacity .15s ease}
+    .btn:active{transform:scale(.97)}.btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px var(--accent-glow)}.btn.soft{background:var(--surface-soft);color:var(--text)}.btn.danger{background:var(--crimson-soft);color:var(--crimson)}.btn.sm{min-height:38px;font-size:13px;border-radius:12px;padding:8px 12px}
+    .input{width:100%;min-height:42px;padding:10px 13px;border-radius:13px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:14.5px;outline:none}.input:focus{border-color:var(--accent)}
+    .field-lbl{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+    .segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:var(--surface-soft);border-radius:12px}.segmented.two{grid-template-columns:1fr 1fr}
+    .seg-btn{border:none;background:transparent;color:var(--text-2);font-size:12.5px;font-weight:600;padding:8px 6px;border-radius:9px;cursor:pointer;transition:background .18s ease,color .18s ease}
+    .seg-btn.active{background:var(--surface);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    .stepper{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:14px;background:var(--bg);border:1px solid var(--border)}
+    .step-btn{width:36px;height:36px;border-radius:10px;border:none;background:var(--surface);color:var(--text);font-size:18px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:244px;overflow-y:auto;padding:2px}
+    .cat-tile{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:16px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);text-align:left;cursor:pointer;min-width:0;transition:border-color .15s ease,background .15s ease}
+    .cat-tile.selected{border-color:var(--accent);background:var(--accent-soft)}.cat-tile .bot-icon{width:34px;height:34px;border-radius:11px}
+    .cat-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bouquet-pick{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:17px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .12s var(--ease-snap)}
+    .bouquet-pick:active{transform:scale(.985)}.bouquet-pick.selected{border-color:var(--rose);background:var(--rose-soft)}
+    .bouquet-badge{margin-left:auto;font-size:11px;font-weight:700;color:var(--rose);background:var(--rose-soft);padding:3px 8px;border-radius:var(--r-pill);white-space:nowrap}
+    .box-soft{padding:13px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+    .plan-card{position:relative;padding:13px 12px;border-radius:16px;border:1.5px solid var(--border);background:var(--bg);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--text);transition:border-color .18s ease,background .18s ease}
+    .plan-card.selected{border-color:var(--accent);background:var(--accent-soft)}.plan-tag{position:absolute;top:-9px;right:10px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill)}
+    .plan-price{font-size:18px;font-weight:700;letter-spacing:-.02em}.perk-list{display:flex;flex-direction:column;gap:8px}
+    .perk-item{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.35}.perk-check{width:19px;height:19px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+    .plus-banner{padding:14px;border-radius:18px;background:linear-gradient(135deg,var(--accent-soft),rgba(37,99,235,.08));border:1px solid rgba(22,156,87,.24);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;text-align:left;width:100%;color:var(--text)}
+    .log-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--border)}.log-row:last-child{border-bottom:none;padding-bottom:0}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:15px;background:var(--bg);border:1px solid var(--border);font-size:14.5px;font-weight:600}
+    .switch{width:46px;height:28px;border-radius:99px;border:none;background:var(--border-strong);position:relative;cursor:pointer;transition:background .2s ease}.switch.on{background:var(--accent)}
+    .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .22s var(--ease-spring)}.switch.on::after{transform:translateX(18px)}
+    .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(16px);z-index:80;max-width:380px;width:calc(100% - 36px);padding:12px 14px;border-radius:18px;background:rgba(17,24,20,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#F5F7F5;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 32px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .26s var(--ease-spring)}
+    .toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+    .toast-undo{border:none;background:rgba(48,209,88,.22);color:#4ADE80;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
+    .toast-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}.toast-sec{border:none;background:rgba(255,255,255,.14);color:#F5F7F5;font-size:12px;font-weight:600;padding:6px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  </style>
+</head>
+<body data-theme="light">
+  <div class="stage">
+    <div class="device">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C12 2.5 5.4 9.9 5.4 14.6a6.6 6.6 0 0 0 13.2 0C18.6 9.9 12 2.5 12 2.5Z"/></svg></span>
+          <span class="brand-name">Роса</span>
+          <span class="plus-dot hidden" id="headerPlusBadge">Плюс</span>
+        </div>
+        <button type="button" class="icon-top-btn" id="openMoreBtn" aria-label="Настройки">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </header>
+      <main class="content" id="ownerCanvas">
+        <div class="demo-strip hidden" id="demoStrip"><span>Пример сада для знакомства</span><button type="button" id="clearDemoBtn">Очистить</button></div>
+        <section class="hero" id="heroCard" aria-live="polite">
+          <div class="ring-wrap" id="heroRingWrap">
+            <svg class="ring-svg" viewBox="0 0 68 68"><circle class="ring-track" cx="34" cy="34" r="27"></circle><circle class="ring-fill" id="heroRingCircle" cx="34" cy="34" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle></svg>
+            <span class="ring-val tabular" id="heroPct">100%</span>
+          </div>
+          <div class="hero-copy">
+            <div class="hero-title" id="heroTitle">Все напоены</div>
+            <div class="hero-sub" id="heroSub">Отдыхайте до следующего полива</div>
+            <button type="button" class="water-all-btn hidden" id="waterAllBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C12 2.5 5.4 9.9 5.4 14.6a6.6 6.6 0 0 0 13.2 0C18.6 9.9 12 2.5 12 2.5Z"/></svg><span id="waterAllText">Полить всех</span></button>
+          </div>
+        </section>
+        <div class="pills-scroll hidden" id="roomPills"></div>
+        <div id="gardenList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </main>
+      <main class="content hidden" id="sitterCanvas"></main>
+      <div class="dock-wrap" id="mainDock">
+        <div class="dock-pill">
+          <button type="button" class="dock-btn" id="openRemindBtn" aria-label="График">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>График</span>
+          </button>
+          <div class="dock-center-slot">
+            <button type="button" class="dock-add" id="openAddBtn" aria-label="Добавить цветок">
+              <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <button type="button" class="dock-btn" id="openDoctorBtn" aria-label="Листья">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13C7 13 4 9.5 4 5c4.5 0 8 3 8 8Z"/><path d="M12 11c0-4.5 3.5-7.5 8-7.5 0 4.5-3 7.5-8 7.5Z"/></svg>
+            <span>Листья</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true">
+    <div class="sheet" id="sheetPanel"><div class="sheet-handle"></div><div id="sheetBody" style="display:flex;flex-direction:column;gap:14px;"></div></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText" style="min-width:0;line-height:1.3;"></span>
+    <div class="toast-actions"><button type="button" class="toast-sec hidden" id="toastAltBtn"></button><button type="button" class="toast-undo hidden" id="toastUndoBtn">Отменить</button></div>
+  </div>
+  <!-- Конфигурация деплоя: укажите username бота и ссылки оплаты Stars -->
+  <script>window.__ROSA_CFG__={bot:"RosaCareBot",payM:"",payL:""};</script>
+  <!-- Обфусцированное и минифицированное ядро Росы для GitHub Pages -->
+  <script>
+  (function(_w,_d){'use strict';
+  var _0xC=Object.assign({fl:3,td:7,pmr:149,pms:75,plr:490,pls:199,bot:'RosaCareBot',payM:'',payL:''},_w.__ROSA_CFG__||{});
+  var _g=function(i){return _d.getElementById(i);};
+  var _fc=String.fromCharCode;
+  var _SK=_fc(114,111,115,97,95,99,97,114,101,95,118,51);
+  var _P1=_fc(82,79,83,65,45),_P2=_fc(70,80,80,82,79,45);
+  var _IC={
+    bouquet:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14 7 21h10l-2.5-7"/><path d="M8.5 14h7"/><path d="M12 14V8.5"/><path d="M12 8.5c-2.2 0-3.2-1.8-2.6-3.7 1.3.3 2.1 1 2.6 2 .5-1 1.3-1.7 2.6-2 .6 1.9-.4 3.7-2.6 3.7Z"/><path d="M9.5 14 6.5 9.5"/><path d="M6.5 9.5c-1.8-.3-2.6-1.8-2-3.4 1.3.3 2.3 1 2.8 2.2"/><path d="M14.5 14l3-4.5"/><path d="M17.5 9.5c1.8-.3 2.6-1.8 2-3.4-1.3.3-2.3 1-2.8 2.2"/></svg>',
+    monstera:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 18c-5.5 0-8.5-3.8-8.5-8.5 0-3.2 2.1-5.8 5.2-6.5l1.3 2.7-2.6 1.3"/><path d="M12 18c5.5 0 8.5-3.8 8.5-8.5 0-3.2-2.1-5.8-5.2-6.5L14 5.7l2.6 1.3"/><path d="M12 3v3"/><path d="M5 12h3.5M15.5 12H19"/></svg>',
+    ficus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8"/><path d="M12 14c-4.8 0-7-2.8-7-6.5 3.7 0 7 2 7 6.5Z"/><path d="M12 11c0-4.2 3-6.5 7-6.5 0 3.7-2.2 6.5-7 6.5Z"/></svg>',
+    sansevieria:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21c0-5.5.8-11 2-15 1.2 4 1.6 9.5 1.6 15"/><path d="M11 21c.2-6.5 1-13 2-17.5 1.2 4.5 2 11 2 17.5"/><path d="M15.4 21c.3-4.5 1-8.5 2-11.5.9 3 1.2 7 1.2 11.5"/><path d="M5 21h14"/></svg>',
+    orchid:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 11c-2.2-3.5-6.5-3.2-6.5.5 0 2.8 3.2 4 6.5 2.5"/><path d="M12 11c2.2-3.5 6.5-3.2 6.5.5 0 2.8-3.2 4-6.5 2.5"/><path d="M12 10.5C9.5 7.5 9.8 3.5 12 3.5s2.5 4 0 7Z"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+    cactus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21V6.5a2.5 2.5 0 0 1 5 0V21"/><path d="M9.5 14H7a2 2 0 0 1-2-2V9.5"/><path d="M14.5 12H17a2 2 0 0 0 2-2V8"/><path d="M6 21h12"/></svg>',
+    spathiphyllum:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6"/><path d="M12 15c-4.5 0-6-3.8-4.2-7.8C9 4.5 11.2 3 12 3s3 1.5 4.2 4.2C18 11.2 16.5 15 12 15Z"/><path d="M12 12V7.5"/></svg>',
+    zamioculcas:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4"/><path d="M12 16.5c-2.5 0-4.5-1.4-4.5-3.3 2.2 0 4.5 1 4.5 3.3Z"/><path d="M12 16.5c2.5 0 4.5-1.4 4.5-3.3-2.2 0-4.5 1-4.5 3.3Z"/><path d="M12 11c-2.3 0-4-1.3-4-3 2 0 4 .9 4 3Z"/><path d="M12 11c2.3 0 4-1.3 4-3-2 0-4 .9-4 3Z"/></svg>',
+    fern:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c.5-7 3.5-13 9-17"/><path d="M10.5 16H6M12 12.5H7.5M14 9H10M11.8 14.5l4.2 1M13.5 11l4 .8"/></svg>',
+    violet:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.8-2.6-1.8-5.8 0-5.8s1.8 3.2 0 5.8Z"/><path d="M14.1 11.3c2.4-1.7 5.5-.6 4.7 1.3-.8 1.9-3.6.7-4.7-1.3Z"/><path d="M9.9 11.3c-2.4-1.7-5.5-.6-4.7 1.3.8 1.9 3.6.7 4.7-1.3Z"/><path d="M13.3 13.8c1.9 2.3 1 5.4-.9 4.8-1.9-.6-.6-3.4.9-4.8Z"/><path d="M10.7 13.8c-1.9 2.3-1 5.4.9 4.8 1.9-.6.6-3.4-.9-4.8Z"/></svg>',
+    aloe:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-1.5-5-1.5-11 0-16 1.5 5 1.5 11 0 16Z"/><path d="M11 20c-3.5-2.5-6.5-7-7-12 3.2 2.2 5.8 6.5 7 12Z"/><path d="M13 20c3.5-2.5 6.5-7 7-12-3.2 2.2-5.8 6.5-7 12Z"/></svg>',
+    dracaena:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c-2-4-5-6.5-8-7"/><path d="M12 12c2-4 5-6.5 8-7"/><path d="M12 12c-1-4-1.2-7 0-9"/><path d="M12 12c-3.5-1-6.5 0-8 2"/><path d="M12 12c3.5-1 6.5 0 8 2"/></svg>',
+    herbs:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7"/><path d="M12 15c-3.8 0-6-2.2-6-5 3.3 0 6 1.5 6 5Z"/><path d="M12 12.5c3.8 0 6-2.2 6-5-3.3 0-6 1.5-6 5Z"/><path d="M12 7c-2-1.8-2-4 0-4s2 2.2 0 4Z"/></svg>'
+  };
+  var _DF='<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6C12 2.6 5.4 10 5.4 14.7a6.6 6.6 0 0 0 13.2 0C18.6 10 12 2.6 12 2.6Z"/></svg>',
+      _DT='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3.4C10.5 3.4 4.8 10.2 4.8 14.6a5.7 5.7 0 0 0 11.4 0c0-4.4-5.7-11.2-5.7-11.2Z"/><path d="M19 3l.8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8L19 3Z"/></svg>',
+      _DO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8C12 2.8 5.6 10 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 10 12 2.8 12 2.8Z"/></svg>',
+      _CK='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7.5"/></svg>',
+      _CS='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.2 4.2L19 7.5"/></svg>',
+      _CL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+      _TG='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.2 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.3-15.4c.3-1.3-.5-1.9-1.9-1.4Z"/></svg>';
+  var _WC=['Немного','Полстакана','Стакан','В поддон','Замачивание'];
+  var _DB=[
+    ['monstera','Монстера','monstera',7,21,1.35,.8,'Стакан','Поливайте, когда верхние 3–4 см грунта подсохли.'],
+    ['cactus','Кактус','cactus',18,60,1.7,.85,'Немного','Поливайте редко, давайте земле полностью просохнуть.'],
+    ['ficus','Фикус','ficus',6,21,1.35,.8,'Стакан','Не любит сквозняки и частые перестановки.'],
+    ['spathiphyllum','Спатифиллум','spathiphyllum',4,21,1.3,.75,'Полстакана','Слегка опускает листья, когда просит воды.'],
+    ['sansevieria','Сансевиерия','sansevieria',14,45,1.5,.85,'Полстакана','Лучше недолить, чем перелить.'],
+    ['orchid','Орхидея','orchid',9,28,1.3,.85,'Замачивание','Поливайте, когда корни стали серебристыми.'],
+    ['zamioculcas','Замиокулькас','zamioculcas',14,45,1.5,.85,'Полстакана','Ждите полного просыхания грунта.'],
+    ['fern','Папоротник','fern',4,28,1.25,.75,'Стакан','Любит влажный воздух, но без болота в поддоне.'],
+    ['violet','Фиалка','violet',5,21,1.25,.85,'В поддон','Лейте тёплую воду в поддон, не на листья.'],
+    ['aloe','Алоэ','aloe',14,45,1.5,.85,'Немного','Любит светлый подоконник и редкий полив.'],
+    ['dracaena','Драцена','dracaena',8,30,1.3,.85,'Стакан','Отстоянная вода сохранит кончики зелёными.'],
+    ['calathea','Калатея','monstera',4,21,1.25,.8,'Полстакана','Мягкая вода и влажный воздух — главный секрет.'],
+    ['anthurium','Антуриум','spathiphyllum',6,21,1.3,.8,'Полстакана','Сливайте лишнюю воду из поддона через 10 минут.'],
+    ['crassula','Толстянка','aloe',12,45,1.5,.85,'Полстакана','Мягкие листья при сухой земле — сигнал к поливу.'],
+    ['pothos','Эпипремнум','ficus',7,30,1.3,.8,'Стакан','Выносливая лиана, прощает лёгкую задержку.'],
+    ['herbs','Базилик','herbs',3,21,1.2,.75,'Полстакана','Быстро пьёт воду на солнечном окне.']
+  ].map(function(r){return{id:r[0],n:r[1],s:r[2],b:r[3],f:r[4],w:r[5],u:r[6],m:r[7],t:r[8]};});
+  var _SY=[
+    {id:'y',t:'Желтеют нижние листья',c:'Чаще всего перелив — земля не успевает просохнуть.',b:'Отложить полив (+2 дн.)',k:'wet'},
+    {id:'d',t:'Листья поникли, земля сухая',c:'Грунт высыхает быстрее графика.',b:'Поливать чаще (−1 дн.)',k:'dry'},
+    {id:'i',t:'Сохнут кончики листьев',c:'Сухой воздух от батареи или жёсткая вода.',b:'Сохранить подсказку',k:'tip',x:'Дальше от батареи, отстоянная вода.'},
+    {id:'p',t:'Стебли тянутся и бледнеют',c:'Не хватает света — рост замедлен.',b:'Увеличить паузу (+2 дн.)',k:'wet'},
+    {id:'m',t:'Белый налёт на земле',c:'Постоянная сырость и прохлада.',b:'Увеличить паузу (+2 дн.)',k:'wet'},
+    {id:'q',t:'Паутина или липкие капли',c:'Клещ или щитовка из-за сухого воздуха.',b:'Добавить памятку по обработке',k:'tip',x:'Изолировать, тёплый душ с мыльной пеной, Фитоверм.'}
+  ];
+  var _BS=[
+    {id:'bd',t:'Бутоны поникли раньше времени',c:'Забились сосуды стебля или в вазе не хватает воды.',b:'Менять воду чаще (−1 дн.)',k:'dry'},
+    {id:'bc',t:'Вода мутнеет и пахнет',c:'В воде остались нижние листья или жарко в комнате.',b:'Сохранить памятку',k:'tip',x:'Вымойте вазу, уберите листья ниже воды, подрежьте стебли на 1–2 см.'}
+  ];
+  var _MO=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  function _fm(ms){var d=new Date(ms);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+  function _td(){var d=new Date();return _fm(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));}
+  function _py(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN;}
+  function _ad(y,dl){var ms=_py(y);if(!Number.isFinite(ms))ms=_py(_td());return _fm(ms+Math.round(dl)*864e5);}
+  function _df(a,b){var x=_py(a),y=_py(b);return Number.isFinite(x)&&Number.isFinite(y)?Math.round((y-x)/864e5):0;}
+  function _hd(y){var m=String(y||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?+m[3]+' '+_MO[+m[2]-1]:String(y||'');}
+  function _e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function _sd(pr){var b=pr?pr.b:7,m=(new Date()).getMonth(),k=(m===11||m<2)?(pr&&pr.w?pr.w:1.3):(m>=5&&m<=7)?(pr&&pr.u?pr.u:.85):1;return Math.max(1,Math.min(45,Math.round(b*k)));}
+  function _pt(p){var a=String((p&&p.name)||'Цветок').trim(),b=String((p&&p.nickname)||'').trim();return b?a+' · '+b:a;}
+  function _ph(p){var a=String((p&&p.name)||'Цветок').trim(),b=String((p&&p.nickname)||'').trim();return _e(a)+(b?'<span class="plant-nick"> · '+_e(b)+'</span>':'');}
+  function _ci(p){return Math.max(1,Math.min(60,Math.round(Math.max(1,+p.baseDays||7)+(+p.cal||0))));}
+  function _st(p,t){
+    var td=t||_td(),iv=_ci(p),sn=Math.max(0,+p.snooze||0),sp=iv+sn,nx=_ad(p.lastWatered||td,sp),du=_df(td,nx),wt=p.lastWatered===td,el=Math.max(0,_df(p.lastWatered||td,td));
+    var pc=wt?100:Math.max(4,Math.min(100,Math.round((1-el/Math.max(1,sp))*100))),cd=du<0?'overdue':du===0?'due':'ok';
+    var fd=!p.isBouquet&&(+p.fertDays||0)>0?_df(td,_ad(p.lastFert||p.lastWatered||td,+p.fertDays))<=0:false;
+    return{iv:iv,nx:nx,du:du,wt:wt,pc:pc,cd:cd,fd:fd};
+  }
+  function _pl(n){var a=n%10,b=n%100;return a===1&&b!==11?n+' цветок':a>=2&&a<=4&&(b<12||b>14)?n+' цветка':n+' цветков';}
+  function _vk(r){
+    var c=String(r||'').trim().toUpperCase(),z,i,s=0;
+    if(c.indexOf(_P1)===0&&c.length===14&&c[9]==='-'){
+      z=c.slice(5,9)+c.slice(12,14);
+      if(/^[A-Z0-9]{6}$/.test(z)&&/^\d{2}$/.test(c.slice(10,12))){
+        for(i=0;i<6;i++)s+=z.charCodeAt(i)*(i+7);
+        return s%97===+c.slice(10,12);
+      }
+    }
+    if(c.indexOf(_P2)===0&&c.length===15&&c[10]==='-'){
+      z=c.slice(6,10)+c.slice(13,15);
+      if(/^[A-Z0-9]{6}$/.test(z)&&/^\d{2}$/.test(c.slice(11,13))){
+        for(i=0;i<6;i++)s+=z.charCodeAt(i)*(i+5);
+        return s%97===+c.slice(11,13);
+      }
+    }
+    return false;
+  }
+  var _ac=null;
+  function _dr(){
+    if(!_S.sound)return;
+    try{
+      var A=_w.AudioContext||_w.webkitAudioContext;if(!A)return;
+      if(!_ac)_ac=new A();if(_ac.state==='suspended')_ac.resume();
+      var t=_ac.currentTime,o=_ac.createOscillator(),g=_ac.createGain();
+      o.type='sine';o.frequency.setValueAtTime(540,t);o.frequency.exponentialRampToValueAtTime(1240,t+.08);
+      g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+.2);
+      o.connect(g);g.connect(_ac.destination);o.start(t);o.stop(t+.22);
+    }catch(x){}
+  }
+  function _hp(k){
+    try{
+      if(_w.RosaAndroid&&typeof _w.RosaAndroid.haptic==='function'){_w.RosaAndroid.haptic(k||'light');return;}
+      var tg=_w.Telegram&&_w.Telegram.WebApp;
+      if(tg&&tg.HapticFeedback){if(k==='success')tg.HapticFeedback.notificationOccurred('success');else tg.HapticFeedback.impactOccurred(k==='heavy'?'medium':'light');return;}
+      if(navigator.vibrate)navigator.vibrate(k==='heavy'?22:12);
+    }catch(x){}
+  }
+  function _sp(){
+    var w=_g('heroRingWrap');if(!w)return;
+    [0,45,90,135,180,225,270,315].forEach(function(dg){
+      var s=_d.createElement('span');s.className='spark';
+      var r=dg*Math.PI/180,l=36+Math.random()*14;
+      s.style.setProperty('--tx',Math.round(Math.cos(r)*l)+'px');
+      s.style.setProperty('--ty',Math.round(Math.sin(r)*l)+'px');
+      w.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},760);
+    });
+  }
+  function _id(){return'p_'+Math.random().toString(36).slice(2,9);}
+  function _mk(){
+    var t=_td();
+    return[
+      {id:_id(),name:'Монстера',nickname:'Маруся',svg:'monstera',room:'Гостиная',baseDays:7,fertDays:21,cal:0,snooze:0,ml:'Стакан',tip:'Поливайте, когда верхние 3–4 см грунта подсохли.',lastWatered:_ad(t,-10),lastFert:_ad(t,-25)},
+      {id:_id(),name:'Кактус',nickname:'Гоша',svg:'cactus',room:'Спальня',baseDays:18,fertDays:60,cal:0,snooze:0,ml:'Немного',tip:'Поливайте редко, давайте земле полностью просохнуть.',lastWatered:_ad(t,-12),lastFert:_ad(t,-20)}
+    ];
+  }
+  function _ld(){
+    try{
+      var r=localStorage.getItem(_SK)||localStorage.getItem('rosa_care_v2')||localStorage.getItem('rosa_care_v1');
+      if(r){
+        var p=JSON.parse(r);
+        if(p&&Array.isArray(p.plants)){
+          if(!Array.isArray(p.log))p.log=[];
+          if(p.ownerName==null)p.ownerName='Мой сад';
+          if(p.notifyHour==null)p.notifyHour=p.icsHour||'09';
+          if(p.tgNotify==null)p.tgNotify=true;
+          return p;
+        }
+      }
+    }catch(x){}
+    return{theme:'light',sound:true,isDemo:true,room:'Все',tgNotify:true,notifyHour:'09',vacDays:7,ownerName:'Мой сад',plusLifetime:false,trialUsed:false,trialUntilYmd:'',log:[],plants:_mk()};
+  }
+  var _S=_ld(),_tu=null,_tc=false,_uf=null,_af=null,_tt=null,_adD={catId:'monstera',nick:'',offset:0,room:'Гостиная'},_dp='',_spl='life',_rt='bot',_ss={a:false,p:false,pl:null,k:'',d:{}};
+  function _ip(){return _S.plusLifetime||(_S.trialUntilYmd&&_df(_td(),_S.trialUntilYmd)>=0);}
+  function _tl(){if(_S.plusLifetime||!_S.trialUntilYmd)return 0;var l=_df(_td(),_S.trialUntilYmd)+1;return l>0?l:0;}
+  function _sv(){
+    try{localStorage.setItem(_SK,JSON.stringify(_S));}catch(x){}
+    try{
+      var tg=_w.Telegram&&_w.Telegram.WebApp;
+      if(!tg||!tg.CloudStorage||typeof tg.CloudStorage.setItem!=='function')return;
+      var q=JSON.stringify({v:3,tgNotify:!!_S.tgNotify,notifyHour:_S.notifyHour||'09',plusLifetime:!!_S.plusLifetime,trialUsed:!!_S.trialUsed,trialUntilYmd:_S.trialUntilYmd||'',isDemo:!!_S.isDemo,plants:_S.plants.slice(0,35)});
+      if(q.length<=4000)tg.CloudStorage.setItem('rosa_garden',q,function(){});
+    }catch(x){}
+  }
+  function _lg(i,n,a){if(!Array.isArray(_S.log))_S.log=[];_S.log.unshift({id:i,name:n,action:a,ymd:_td()});if(_S.log.length>50)_S.log.length=50;}
+  function _sn(){return{p:JSON.parse(JSON.stringify(_S.plants)),l:JSON.parse(JSON.stringify(_S.log||[])),d:!!_S.isDemo};}
+  function _rs(s){_S.plants=s.p;_S.log=s.l;_S.isDemo=s.d;_sv();_rn(false);}
+  function _u2b(s){var b=new TextEncoder().encode(s),o='',i=0;for(;i<b.length;i++)o+=_fc(b[i]);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');}
+  function _b2u(s){var c=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';var b=atob(c),a=new Uint8Array(b.length),i=0;for(;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder().decode(a);}
+  function _ec(){
+    var t=_td();
+    return _u2b(JSON.stringify([2,String(_S.ownerName||'Мой сад').trim().slice(0,32),Math.max(1,Math.min(60,+_S.vacDays||7)),t,_S.plants.slice(0,40).map(function(p){
+      var s=_st(p,t);return[_pt(p).slice(0,56),String(p.room||'').slice(0,20),s.nx,s.iv,String(p.ml||'').slice(0,18),String(p.tip||'').slice(0,80)];
+    })]));
+  }
+  function _dc(k){
+    if(!k||k.length>14000)return null;
+    try{
+      var a=JSON.parse(_b2u(k.trim()));if(!Array.isArray(a)||!Array.isArray(a[4]))return null;
+      return{ownerName:String(a[1]||'Мой сад').slice(0,32),days:Math.max(1,Math.min(60,+a[2]||7)),startYmd:/^\d{4}-\d{2}-\d{2}$/.test(a[3])?a[3]:_td(),items:a[4].filter(function(r){return Array.isArray(r)&&r[0];}).map(function(r,i){return{id:'v_'+i,name:String(r[0]).slice(0,56),room:String(r[1]||'').slice(0,20),nextDue:String(r[2]||_td()),interval:Math.max(1,+r[3]||7),ml:String(r[4]||'200 мл').slice(0,18),tip:String(r[5]||'').slice(0,80)};})};
+    }catch(x){return null;}
+  }
+  function _ex(pl){
+    var t=_td(),s=pl.startYmd||t,e=_ad(s,pl.days-1),o=[];
+    pl.items.forEach(function(it){
+      var c=/^\d{4}-\d{2}-\d{2}$/.test(it.nextDue)?it.nextDue:s,g=0;
+      if(_df(s,c)<0){o.push({key:it.id+'@'+s,date:s,off:_df(t,s),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(s,it.interval);}
+      while(_df(c,e)>=0&&g<60){o.push({key:it.id+'@'+c,date:c,off:_df(t,c),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(c,it.interval);g++;}
+    });
+    o.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name);});
+    return o;
+  }
+  function _ve(ds){
+    var t=_td(),l=[];
+    _S.plants.forEach(function(p){
+      var s=_st(p,t),st=s.du<0?t:s.nx,o=_df(t,st);
+      while(o<ds){l.push({date:_ad(t,o),off:o,name:_pt(p),room:p.room,ml:p.isBouquet?'Сменить воду':(p.ml||'')});o+=s.iv;}
+    });
+    l.sort(function(a,b){return a.off-b.off||a.name.localeCompare(b.name);});
+    return l;
+  }
+  function _vt(ds,ev){
+    if(!ev.length)return'За '+ds+' дн. цветы поливать не нужно.';
+    var l=['Полив цветов ('+(_S.ownerName||'Мой сад')+', '+ds+' дн.):'];
+    ev.forEach(function(e){var d=e.off===0?'Сегодня':_hd(e.date);l.push('• '+d+' — '+e.name+(e.ml?' ('+e.ml+(e.room?', '+e.room:'')+')':(e.room?' ('+e.room+')':'')));});
+    l.push('\nСделано в Росе');return l.join('\n');
+  }
+  function _ts(m,u,al){
+    var el=_g('toast');_g('toastText').textContent=m;
+    _uf=typeof u==='function'?u:null;_af=al&&typeof al.fn==='function'?al.fn:null;
+    var ab=_g('toastAltBtn');ab.textContent=al?al.label:'';ab.classList.toggle('hidden',!_af);
+    _g('toastUndoBtn').classList.toggle('hidden',!_uf);el.classList.add('show');
+    clearTimeout(_tt);_tt=setTimeout(function(){el.classList.remove('show');_uf=null;_af=null;},(_uf||_af)?4800:2500);
+  }
+  function _cp(t,ok){
+    var d=false;
+    try{var a=_d.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';_d.body.appendChild(a);a.select();d=_d.execCommand('copy');_d.body.removeChild(a);}catch(x){}
+    if(d){_ts(ok);return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){_ts(ok);},function(){_ts('Не удалось скопировать');});
+    else _ts('Не удалось скопировать');
+  }
+  function _ox(u){
+    if(!u)return;
+    if(_w.RosaAndroid&&typeof _w.RosaAndroid.openExternal==='function'){_w.RosaAndroid.openExternal(u);return;}
+    var tg=_w.Telegram&&_w.Telegram.WebApp;
+    if(tg&&typeof tg.openTelegramLink==='function'&&u.indexOf('https://t.me/')===0)tg.openTelegramLink(u);
+    else _w.open(u,'_blank','noopener');
+  }
+  function _wp(id,ce,te){
+    var p=_S.plants.find(function(x){return x.id===id;});if(!p)return;
+    var t=_td(),s=_st(p,t),lb=_pt(p);
+    if(p.lastWatered===t){_ts(p.isBouquet?lb+' — вода уже свежая':lb+' — уже полито сегодня');return;}
+    var pv=_sn(),wf=!p.isBouquet&&s.fd,pf=p.lastFert;
+    p.lastWatered=t;p.snooze=0;
+    if(wf){p.lastFert=t;_lg(p.id,lb,'Полив + подкормка');}else _lg(p.id,lb,p.isBouquet?'Смена воды':'Полив');
+    _sv();_dr();
+    var al=_S.plants.every(function(x){return _st(x,t).du>0;});_hp(al?'success':'heavy');
+    if(ce){ce.classList.remove('wave');void ce.offsetWidth;ce.classList.add('wave');}
+    if(te)te.classList.add('pop');
+    setTimeout(function(){_rn(al);if(al)_sp();},ce?210:0);
+    _ts(p.isBouquet?lb+' — вода обновлена':wf?lb+' — полито с подкормкой':lb+' — полито',function(){_rs(pv);_ts('Отменено');},wf?{label:'Без подкормки',fn:function(){var q=_S.plants.find(function(x){return x.id===id;});if(q)q.lastFert=pf;if(_S.log&&_S.log[0]&&_S.log[0].id===id)_S.log[0].action='Полив';_sv();_rn(false);_ts('Полив засчитан · подкормка в следующий раз');}}:null);
+  }
+  function _wa(){
+    var t=_td(),du=_S.plants.filter(function(p){return _st(p,t).du<=0;});if(!du.length)return;
+    var pv=_sn(),fb=[];
+    du.forEach(function(p){
+      var s=_st(p,t),df=!p.isBouquet&&s.fd;
+      if(df){fb.push({id:p.id,pf:p.lastFert});p.lastFert=t;}
+      p.lastWatered=t;p.snooze=0;_lg(p.id,_pt(p),p.isBouquet?'Смена воды':df?'Полив + подкормка':'Полив');
+    });
+    _sv();_dr();_hp('success');_rn(true);_sp();
+    _ts(fb.length?'Полито: '+du.length+' (с подкормкой)':'Полито: '+du.length,function(){_rs(pv);},fb.length?{label:'Без подкормки',fn:function(){fb.forEach(function(k){var q=_S.plants.find(function(x){return x.id===k.id;});if(q)q.lastFert=k.pf;});(_S.log||[]).slice(0,du.length).forEach(function(l){if(l.action==='Полив + подкормка')l.action='Полив';});_sv();_rn(false);_ts('Полито без подкормки');}}:null);
+  }
+  function _at(){
+    _d.body.dataset.theme=_S.theme==='dark'?'dark':'light';
+    var m=_d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',_S.theme==='dark'?'#0A0D0B':'#F5F5F7');
+  }
+  function _rc(x,q){
+    var p=x.p,s=x.s,b=!!p.isBouquet,fn=!b&&s.fd&&s.du<=0,fs=!b&&s.fd&&s.du>0&&!s.wt;
+    var it=fn?'violet':s.cd==='overdue'?'crimson':s.cd==='due'?'amber':b?'rose':'';
+    var w=s.du<0?'Просрочено '+Math.abs(s.du)+' дн.':s.du===0?(b?'Сменить воду':'Сегодня'):s.wt?(b?'Вода свежая':'Полито')+' · через '+s.du+' дн.':s.du===1?'Завтра':'Через '+s.du+' дн.';
+    var tc=fn?'fert':s.cd==='overdue'?'overdue':s.cd==='due'?'due':s.wt?'done':'soon';
+    var ts=s.wt?_CK:(fn?_DT:(s.du<=0?_DF:_DO));
+    var me=b?'<span>·</span><span>В вазе'+(p.room?', '+_e(p.room):'')+'</span>':fn?'<span>·</span><span class="st-word fert">Полив + подкормка</span>':fs?'<span>·</span><span class="st-word fert">+ подкормка</span>':(p.ml?'<span>·</span><span>'+_e(p.ml)+'</span>':'');
+    var sl=b?'Вода свежая':fn?'Полив + подкормка':'Полито';
+    return'<div class="swipe-shell"><div class="swipe-bg'+(fn?' fert':'')+'">'+(fn?_DT:_DF)+'<span>'+sl+'</span></div><div class="plant-card'+(q?' quiet':'')+'" data-id="'+_e(p.id)+'"><div class="bot-icon '+it+'">'+(_IC[p.svg]||(b?_IC.bouquet:_IC.monstera))+'</div><div class="plant-mid"><div class="plant-name-row"><div class="plant-name">'+_ph(p)+'</div></div><div class="plant-meta"><span class="st-word '+s.cd+'">'+w+'</span>'+me+'</div><div class="hydro-track"><div class="hydro-bar '+s.cd+'" style="width:'+s.pc+'%;"></div></div></div><button type="button" class="water-trigger '+tc+'" aria-label="'+(b?'Сменить воду ':'Полить ')+_e(_pt(p))+'">'+ts+'</button></div></div>';
+  }
+  function _rsC(){
+    var pl=_ss.pl,tk=_ex(pl),dn=tk.filter(function(t){return!!_ss.d[t.key];}).length,pc=tk.length?Math.round(dn/tk.length*100):100,C=169.65,h='';
+    if(_ss.p)h+='<div class="demo-strip"><span>Предпросмотр памятки для друга</span><button type="button" id="exitSitterPreviewBtn">Вернуться</button></div>';
+    h+='<section class="hero'+(pc===100?' calm':'')+'"><div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 68 68"><circle class="ring-track" cx="34" cy="34" r="27"></circle><circle class="ring-fill" cx="34" cy="34" r="27" stroke-dasharray="169.65" stroke-dashoffset="'+(C-C*pc/100)+'"></circle></svg><span class="ring-val tabular">'+pc+'%</span></div><div class="hero-copy"><div class="hero-title">'+_e(pl.ownerName)+'</div><div class="hero-sub">План на '+pl.days+' дн. · сделано '+dn+' из '+tk.length+'</div></div></section>';
+    if(!tk.length)h+='<div class="empty-state"><div style="font-weight:700;">Полив не потребуется</div><p class="muted-copy">За эти '+pl.days+' дн. все растения спокойно дождутся хозяина.</p></div>';
+    else{
+      var cd='';
+      tk.forEach(function(t){
+        if(t.date!==cd){cd=t.date;var lb=t.off===0?'Сегодня · '+_hd(t.date):t.off===1?'Завтра · '+_hd(t.date):_hd(t.date);h+='<div class="sitter-day-head">'+_e(lb)+'</div>';}
+        var ch=!!_ss.d[t.key],tc=ch?'done':t.off<=0?'due':'soon';
+        h+='<div class="plant-card'+(ch?' quiet':'')+'" data-skey="'+_e(t.key)+'"><div class="bot-icon '+(ch?'':t.off<=0?'amber':'')+'">'+_IC.monstera+'</div><div class="plant-mid"><div class="plant-name">'+_e(t.name)+'</div><div class="plant-meta"><span>'+_e(t.ml)+'</span>'+(t.room?'<span>·</span><span>'+_e(t.room)+'</span>':'')+'</div>'+(t.tip?'<div class="muted-copy" style="font-size:12px;">'+_e(t.tip)+'</div>':'')+'</div><button type="button" class="water-trigger '+tc+'" aria-label="Отметить полив">'+(ch?_CK:_DF)+'</button></div>';
+      });
+    }
+    h+='<div class="sitter-cta"><div style="font-size:15px;font-weight:700;">Умный график для ваших цветов</div><p class="muted-copy">Роса помогает поливать цветы вовремя и помнит имя каждого — бесплатно и без регистрации.</p><button type="button" class="btn primary sm" id="createOwnGardenBtn">Создать свой сад</button></div>';
+    var cv=_g('sitterCanvas');cv.innerHTML=h;
+    var ex=_g('exitSitterPreviewBtn');if(ex)ex.addEventListener('click',function(){_ss.a=false;_rn(false);});
+    _g('createOwnGardenBtn').addEventListener('click',function(){if(_w.location.hash)_w.location.hash='';_ss.a=false;_ss.p=false;_rn(false);});
+    cv.querySelectorAll('.plant-card[data-skey]').forEach(function(c){
+      var k=c.dataset.skey;
+      c.addEventListener('click',function(){_ss.d[k]=!_ss.d[k];if(_ss.k)try{localStorage.setItem(_ss.k,JSON.stringify(_ss.d));}catch(x){}_dr();_hp('light');_rsC();});
+    });
+  }
+  function _rn(pr){
+    _at();
+    _g('headerPlusBadge').classList.toggle('hidden',!_ip());
+    var oc=_g('ownerCanvas'),sc=_g('sitterCanvas'),dk=_g('mainDock');
+    if(_ss.a&&_ss.pl){oc.classList.add('hidden');dk.classList.add('hidden');sc.classList.remove('hidden');_rsC();return;}
+    oc.classList.remove('hidden');dk.classList.remove('hidden');sc.classList.add('hidden');
+    _g('demoStrip').classList.toggle('hidden',!_S.isDemo||!_S.plants.length);
+    var t=_td(),it=_S.plants.map(function(p){return{p:p,s:_st(p,t)};}),du=it.filter(function(x){return x.s.du<=0;}),tt=it.length,pc=tt===0?100:Math.round((tt-du.length)/tt*100),C=169.65;
+    var rg=_g('heroRingCircle');rg.style.strokeDashoffset=String(C-C*pc/100);rg.style.stroke=pc>=50?'var(--accent)':'var(--amber)';
+    _g('heroPct').textContent=pc+'%';_g('heroCard').classList.toggle('calm',pc===100&&tt>0);
+    if(pr){var w=_g('heroRingWrap');w.classList.remove('pulse');void w.offsetWidth;w.classList.add('pulse');}
+    var ht=_g('heroTitle'),hs=_g('heroSub');
+    if(tt===0){ht.textContent='Пока пусто';hs.textContent='Нажмите + по центру, чтобы добавить цветок';}
+    else if(du.length===0){var sn=it.slice().sort(function(a,b){return a.s.du-b.s.du;})[0];ht.textContent='Все напоены';hs.textContent='Следующий — '+_pt(sn.p)+', '+(sn.s.du===1?'завтра':'через '+sn.s.du+' дн.');}
+    else{ht.textContent='Полить '+_pl(du.length);hs.textContent='Нажмите на каплю или свайпните вправо';}
+    var wb=_g('waterAllBtn');if(du.length>=2){wb.classList.remove('hidden');_g('waterAllText').textContent='Полить всех ('+du.length+')';}else wb.classList.add('hidden');
+    var rm=['Все'];_S.plants.forEach(function(p){var r=(p.room||'').trim();if(r&&rm.indexOf(r)===-1)rm.push(r);});
+    if(rm.indexOf(_S.room)===-1)_S.room='Все';
+    var rp=_g('roomPills');
+    if(rm.length>=3){
+      rp.classList.remove('hidden');
+      rp.innerHTML=rm.map(function(r){return'<button type="button" class="pill-tab '+(_S.room===r?'active':'')+'" data-room="'+_e(r)+'">'+_e(r)+'</button>';}).join('');
+      rp.querySelectorAll('.pill-tab').forEach(function(b){b.addEventListener('click',function(){_S.room=b.dataset.room;_sv();_rn(false);});});
+    }else rp.classList.add('hidden');
+    var fl=it.filter(function(x){return _S.room==='Все'||x.p.room===_S.room;}).sort(function(a,b){return a.s.du-b.s.du;});
+    var ac=fl.filter(function(x){return x.s.du<=0;}),qi=fl.filter(function(x){return x.s.du>0;}),gl=_g('gardenList');
+    if(!fl.length){
+      gl.innerHTML='<div class="empty-state"><div class="bot-icon" style="width:54px;height:54px;">'+_IC.cactus+'</div><div style="font-size:16px;font-weight:700;">Добавьте первый цветок</div><p class="muted-copy">Подскажем день полива, а график подстроится под ваши заметки.</p><button type="button" class="btn primary sm" id="emptyAddBtn" style="width:auto;padding:0 20px;">+ Добавить</button></div>';
+      var eb=_g('emptyAddBtn');if(eb)eb.addEventListener('click',_oA);return;
+    }
+    var h='';
+    if(ac.length)h+='<div class="plant-group">'+ac.map(function(x){return _rc(x,false);}).join('')+'</div>';
+    if(qi.length){if(ac.length)h+='<div class="section-label">Позже</div>';h+='<div class="plant-group">'+qi.map(function(x){return _rc(x,true);}).join('')+'</div>';}
+    gl.innerHTML=h;
+    gl.querySelectorAll('.plant-card').forEach(function(c){
+      var pid=c.dataset.id,bg=c.parentElement.querySelector('.swipe-bg'),tr=c.querySelector('.water-trigger');
+      tr.addEventListener('click',function(e){e.stopPropagation();_wp(pid,c,tr);});
+      var sx=0,sy=0,dx=0,dn=false,sw=false,ap=null;
+      c.addEventListener('pointerdown',function(e){if(e.target.closest('.water-trigger'))return;sx=e.clientX;sy=e.clientY;dx=0;dn=true;sw=false;ap=e.pointerId;});
+      c.addEventListener('pointermove',function(e){
+        if(!dn||e.pointerId!==ap)return;
+        var mx=e.clientX-sx,my=e.clientY-sy;
+        if(!sw&&Math.abs(my)>14&&Math.abs(mx)<14){dn=false;return;}
+        if(mx>10){if(!sw){sw=true;try{c.setPointerCapture(e.pointerId);}catch(x){}}dx=Math.min(106,mx);c.classList.add('is-dragging');c.style.transform='translateX('+dx+'px)';if(bg)bg.style.opacity=String(Math.min(1,dx/44));}
+      });
+      function _rsW(f){
+        if(!dn)return;dn=false;
+        if(ap!==null)try{if(c.hasPointerCapture(ap))c.releasePointerCapture(ap);}catch(x){}
+        ap=null;c.classList.remove('is-dragging');c.style.transform='';if(bg)bg.style.opacity='0';
+        if(f&&dx>=68)_wp(pid,c,tr);dx=0;
+      }
+      c.addEventListener('pointerup',function(){_rsW(true);});
+      c.addEventListener('pointercancel',function(){_rsW(false);});
+      c.addEventListener('click',function(e){if(sw||e.target.closest('.water-trigger')){sw=false;return;}_oP(pid);});
+    });
+  }
+  function _oS(h,ps){var pn=_g('sheetPanel'),pv=ps?pn.scrollTop:0;_g('sheetBody').innerHTML=h;_g('sheetBackdrop').classList.add('open');pn.scrollTop=ps?pv:0;var cb=_g('sheetCloseBtn');if(cb)cb.addEventListener('click',_cS);}
+  function _cS(){_g('sheetBackdrop').classList.remove('open');}
+  function _oP(id,ps){
+    var p=_S.plants.find(function(x){return x.id===id;});if(!p)return;
+    var s=_st(p),b=!!p.isBouquet,lg=(_S.log||[]).filter(function(x){return x.id===p.id;}).slice(0,6),nf=!b&&p.fertDays>0?_ad(p.lastFert||p.lastWatered||_td(),p.fertDays):'';
+    var fh=!b&&p.fertDays>0?'<div class="box-soft"><div class="row between" style="font-size:13.5px;"><span style="color:var(--text-2);">Подкормка</span><strong style="color:var(--violet);">'+(s.fd?'В этот полив':_hd(nf))+'</strong></div><span class="muted-copy" style="font-size:12px;">Отмечается автоматически вместе с поливом в одно касание</span></div>':'';
+    var hh=lg.length?'<div class="box-soft"><span class="field-lbl" style="margin-bottom:2px;">История ухода</span>'+lg.map(function(l){return'<div class="log-row"><span>'+_e(l.action)+'</span><span class="tabular" style="color:var(--text-2);">'+_hd(l.ymd)+'</span></div>';}).join('')+'</div>':'';
+    var vb=b?'<div><span class="field-lbl">Где стоит ваза</span><input class="input" id="edRoom" maxlength="24" placeholder="Стол, Гостиная..." value="'+_e(p.room||'')+'" /></div>':'<div><span class="field-lbl">Сколько воды (памятка, необязательно)</span><div class="pills-scroll" id="edVolChips" style="margin-bottom:8px;">'+_WC.map(function(v){return'<button type="button" class="pill-tab '+(p.ml===v?'active':'')+'" data-v="'+_e(v)+'">'+_e(v)+'</button>';}).join('')+'</div><div class="grid-2"><div><span class="field-lbl">Свой объём</span><input class="input" id="edMl" maxlength="20" placeholder="Напр. 200 мл" value="'+_e(p.ml||'')+'" /></div><div><span class="field-lbl">Комната</span><input class="input" id="edRoom" maxlength="24" value="'+_e(p.room||'')+'" /></div></div></div>';
+    _oS('<div class="row between"><div class="row" style="gap:12px;min-width:0;"><div class="bot-icon '+(b?'rose':'')+'">'+(_IC[p.svg]||(b?_IC.bouquet:_IC.monstera))+'</div><div style="min-width:0;"><h2 class="sheet-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+_ph(p)+'</h2><div class="muted-copy">'+_e(p.room||'Дом')+' · '+(b?'смена воды ':'')+'раз в '+s.iv+' дн.</div></div></div><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><div class="box-soft"><div class="row between" style="font-size:13.5px;"><span style="color:var(--text-2);">'+(b?'Следующая смена воды':'Следующий полив')+'</span><strong class="tabular">'+_hd(s.nx)+'</strong></div><div class="row between" style="font-size:13.5px;"><span style="color:var(--text-2);">'+(b?'Вода обновлена':'Последний полив')+'</span><span class="tabular">'+_hd(p.lastWatered)+'</span></div>'+(p.tip?'<div class="muted-copy" style="padding-top:6px;border-top:1px solid var(--border);">'+_e(p.tip)+'</div>':'')+'</div><div><span class="field-lbl">'+(b?'Состояние воды':'Проверка грунта')+'</span><div class="grid-2"><button type="button" class="btn soft sm" id="soilWetBtn">'+(b?'Вода чистая (+1 дн.)':'Ещё влажно (+2 дн.)')+'</button><button type="button" class="btn soft sm" id="soilDryBtn">'+(b?'Помутнела (−1 дн.)':'Высохло раньше (−1)')+'</button></div>'+(p.cal?'<button type="button" class="btn soft sm" id="soilResetBtn" style="margin-top:7px;width:auto;font-size:12px;">Сбросить поправку ('+(p.cal>0?'+':'')+p.cal+' дн.)</button>':'')+'</div><div class="grid-2"><div><span class="field-lbl">'+(b?'Тип':'Растение')+'</span><input class="input" id="edName" maxlength="36" value="'+_e(p.name||'')+'" /></div><div><span class="field-lbl">'+(b?'Цветы / повод':'Имя')+'</span><input class="input" id="edNick" maxlength="24" placeholder="'+(b?'Пионы, От мамы...':'Например, Гоша')+'" value="'+_e(p.nickname||'')+'" /></div></div><div><span class="field-lbl">'+(b?'Как часто менять воду':'Интервал полива')+'</span><div class="stepper"><button type="button" class="step-btn" id="stepMinus">−</button><strong class="tabular">'+s.iv+' дн.</strong><button type="button" class="step-btn" id="stepPlus">+</button></div></div>'+vb+fh+hh+'<button type="button" class="btn danger sm" id="delPlantBtn" style="margin-top:2px;">'+(b?'Букет завял — убрать':'Удалить цветок')+'</button>',!!ps);
+    _g('soilWetBtn').addEventListener('click',function(){var pv=_sn(),sh=b?1:2;p.snooze=(p.snooze||0)+sh;p.cal=Math.min(10,(p.cal||0)+1);_sv();_rn(false);_oP(id,true);_ts('Отложено на '+sh+' дн.',function(){_rs(pv);});});
+    _g('soilDryBtn').addEventListener('click',function(){var pv=_sn();p.snooze=0;p.cal=Math.max(-5,(p.cal||0)-1);_sv();_rn(false);_oP(id,true);_ts('Интервал сокращён на 1 день',function(){_rs(pv);});});
+    var rb=_g('soilResetBtn');if(rb)rb.addEventListener('click',function(){p.cal=0;p.snooze=0;_sv();_rn(false);_oP(id,true);_ts('Поправка сброшена');});
+    _g('stepMinus').addEventListener('click',function(){p.baseDays=Math.max(1,_ci(p)-1);p.cal=0;_sv();_rn(false);_oP(id,true);});
+    _g('stepPlus').addEventListener('click',function(){p.baseDays=Math.min(60,_ci(p)+1);p.cal=0;_sv();_rn(false);_oP(id,true);});
+    var vc=_g('edVolChips');if(vc)vc.querySelectorAll('.pill-tab').forEach(function(k){k.addEventListener('click',function(){p.ml=p.ml===k.dataset.v?'':k.dataset.v;_hp('light');_sv();_rn(false);_oP(id,true);});});
+    _g('edName').addEventListener('change',function(e){var v=e.target.value.trim();if(v){p.name=v;_sv();_rn(false);_oP(id,true);}});
+    _g('edNick').addEventListener('change',function(e){p.nickname=e.target.value.trim();_sv();_rn(false);_oP(id,true);});
+    _g('edRoom').addEventListener('change',function(e){p.room=e.target.value.trim()||'Дом';_sv();_rn(false);});
+    var em=_g('edMl');if(em)em.addEventListener('change',function(e){p.ml=e.target.value.trim();_sv();_rn(false);_oP(id,true);});
+    _g('delPlantBtn').addEventListener('click',function(){var pv=_sn(),lb=_pt(p);_S.plants=_S.plants.filter(function(x){return x.id!==id;});_sv();_cS();_rn(false);_ts('Удалено: '+lb,function(){_rs(pv);});});
+  }
+  function _oA(){
+    if(!_ip()&&_S.plants.length>=_0xC.fl){_oPl('Бесплатно можно вести до '+_0xC.fl+' цветов — откройте Плюс для всего сада');return;}
+    _adD.nick='';
+    _oS('<div class="row between"><h2 class="sheet-title">Новый цветок</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><button type="button" class="bouquet-pick '+(_adD.catId==='__bq__'?'selected':'')+'" id="pickBouquetBtn"><div class="bot-icon rose">'+_IC.bouquet+'</div><div style="min-width:0;"><div style="font-size:14.5px;font-weight:700;">Букет в вазе</div><div style="font-size:12px;color:var(--text-2);">Смена воды и подрезка стеблей</div></div><span class="bouquet-badge">раз в 2 дн.</span></button><input class="input" id="addSearch" type="search" placeholder="Или выберите комнатное растение..." /><div class="catalog-grid" id="addCatalog"></div><div><span class="field-lbl" id="addNickLbl">Имя растения (по желанию)</span><input class="input" id="addNick" type="text" maxlength="24" placeholder="Например, Гоша, Кеша или Маруся" /></div><div><span class="field-lbl" id="addOffsetLbl">Последний полив</span><div class="pills-scroll" id="addOffsetPills"><button type="button" class="pill-tab '+(_adD.offset===0?'active':'')+'" data-off="0">Сегодня</button><button type="button" class="pill-tab '+(_adD.offset===-1?'active':'')+'" data-off="-1">Вчера</button><button type="button" class="pill-tab '+(_adD.offset===-3?'active':'')+'" data-off="-3">3 дн. назад</button><button type="button" class="pill-tab '+(_adD.offset===-7?'active':'')+'" data-off="-7">Неделю назад</button></div></div><div><span class="field-lbl">Комната</span><div class="pills-scroll" id="addRoomPills">'+['Гостиная','Спальня','Кухня','Балкон'].map(function(r){return'<button type="button" class="pill-tab '+(_adD.room===r?'active':'')+'" data-r="'+r+'">'+r+'</button>';}).join('')+'</div></div><button type="button" class="btn primary" id="addConfirmBtn">Добавить</button>');
+    function _su(){
+      var b=_adD.catId==='__bq__',bb=_g('pickBouquetBtn');if(bb)bb.classList.toggle('selected',b);
+      var nl=_g('addNickLbl'),ni=_g('addNick'),ol=_g('addOffsetLbl');
+      if(nl)nl.textContent=b?'Какие цветы или от кого (по желанию)':'Имя растения (по желанию)';
+      if(ni)ni.placeholder=b?'Например, Пионы, Тюльпаны или От мамы':'Например, Гоша, Кеша или Маруся';
+      if(ol)ol.textContent=b?'Когда поставили в вазу':'Последний полив';
+      var pr=_DB.find(function(c){return c.id===_adD.catId;}),sd=b?2:_sd(pr),bt=_g('addConfirmBtn');
+      if(bt)bt.textContent=b?'Добавить букет · смена воды раз в 2 дн.':'Добавить · старт раз в '+sd+' дн.';
+    }
+    function _rcG(q){
+      var lw=(q||'').trim().toLowerCase(),ls=_DB.filter(function(c){return!lw||c.n.toLowerCase().indexOf(lw)!==-1;}),gr=_g('addCatalog');
+      if(!ls.length){if(lw)_adD.catId='__cu__';gr.innerHTML='<div style="grid-column:1/-1;font-size:13px;color:var(--text-2);padding:6px;">Своё растение: <strong>'+_e(q)+'</strong></div>';_su();return;}
+      if(_adD.catId!=='__bq__'&&!ls.some(function(x){return x.id===_adD.catId;}))_adD.catId=ls[0].id;
+      gr.innerHTML=ls.map(function(c){return'<button type="button" class="cat-tile '+(c.id===_adD.catId?'selected':'')+'" data-cid="'+c.id+'"><div class="bot-icon">'+_IC[c.s]+'</div><div style="min-width:0;flex:1;"><div class="cat-name">'+_e(c.n)+'</div><div style="font-size:11px;color:var(--text-2);">раз в '+_sd(c)+' дн.</div></div></button>';}).join('');
+      gr.querySelectorAll('.cat-tile').forEach(function(t){t.addEventListener('click',function(){_adD.catId=t.dataset.cid;gr.querySelectorAll('.cat-tile').forEach(function(x){x.classList.toggle('selected',x===t);});_su();_hp('light');});});
+      _su();
+    }
+    _g('pickBouquetBtn').addEventListener('click',function(){_adD.catId='__bq__';_d.querySelectorAll('#addCatalog .cat-tile').forEach(function(x){x.classList.remove('selected');});_su();_hp('light');});
+    _rcG('');
+    _g('addSearch').addEventListener('input',function(e){if(e.target.value.trim()&&_adD.catId==='__bq__')_adD.catId=_DB[0].id;_rcG(e.target.value);});
+    _g('addNick').addEventListener('input',function(e){_adD.nick=e.target.value;});
+    _g('addOffsetPills').querySelectorAll('.pill-tab').forEach(function(b){b.addEventListener('click',function(){_adD.offset=+b.dataset.off||0;_g('addOffsetPills').querySelectorAll('.pill-tab').forEach(function(x){x.classList.toggle('active',x===b);});});});
+    _g('addRoomPills').querySelectorAll('.pill-tab').forEach(function(b){b.addEventListener('click',function(){_adD.room=b.dataset.r;_g('addRoomPills').querySelectorAll('.pill-tab').forEach(function(x){x.classList.toggle('active',x===b);});});});
+    _g('addConfirmBtn').addEventListener('click',function(){
+      var b=_adD.catId==='__bq__',pr=b?null:_DB.find(function(c){return c.id===_adD.catId;}),tn=(_g('addSearch').value||'').trim(),sn=b?'Букет':(pr?pr.n:(tn||'Моё растение')),nk=(_g('addNick').value||'').trim(),t=_td();
+      var np={id:_id(),isBouquet:b,name:sn.slice(0,36),nickname:nk.slice(0,24),svg:b?'bouquet':(pr?pr.s:'monstera'),room:_adD.room||'Гостиная',baseDays:b?2:_sd(pr),fertDays:b?0:(pr?pr.f:28),cal:0,snooze:0,ml:b?'':(pr?pr.m:'Стакан'),tip:b?'Меняйте воду на прохладную, подрезайте стебли под углом 1 см и убирайте листья ниже воды.':(pr?pr.t:'Проверяйте верхний слой грунта перед поливом.'),lastWatered:_adD.offset===0?t:_ad(t,_adD.offset),lastFert:t};
+      _S.isDemo=false;_S.plants.push(np);_sv();_dr();_hp('success');_cS();_rn(false);_ts('Добавлено: '+_pt(np));
+    });
+  }
+  function _cb(){
+    var tg=_w.Telegram&&_w.Telegram.WebApp,bu='https://t.me/'+_0xC.bot+'?start=notify_'+(_S.notifyHour||'09');
+    if(tg&&typeof tg.requestWriteAccess==='function'){
+      tg.requestWriteAccess(function(ok){if(ok){_S.tgNotify=true;_sv();_hp('success');_oR(true);_ts('Бот будет напоминать в '+_S.notifyHour+':00');}else _ts('Разрешите сообщения боту, чтобы получать напоминания');});
+    }else if(_w.RosaAndroid||tg){_ox(bu);}else{_S.tgNotify=true;_sv();_hp('success');_oR(true);_ts('Настроено на '+_S.notifyHour+':00 · откройте бота @'+_0xC.bot);}
+  }
+  function _oR(ps){
+    var t=_td(),up=_S.plants.map(function(p){return{p:p,s:_st(p,t)};}).sort(function(a,b){return a.s.du-b.s.du;}),ev=_ve(_S.vacDays),tb='';
+    if(_rt==='bot'){
+      tb='<div class="box-soft">'+(up.length?up.slice(0,4).map(function(x){var d=x.s.du<=0?'Сегодня':x.s.du===1?'Завтра':_hd(x.s.nx);return'<div class="log-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_e(_pt(x.p))+'</span><strong class="tabular" style="color:'+(x.s.du<=0?'var(--amber)':'var(--accent)')+';white-space:nowrap;">'+_e(d)+'</strong></div>';}).join(''):'<span class="muted-copy">Добавьте цветок, чтобы появилось расписание.</span>')+'</div><div class="toggle-row"><span>Напоминания в Telegram</span><button type="button" class="switch '+(_S.tgNotify?'on':'')+'" id="swTgNotify" aria-label="Напоминания в Telegram"></button></div><div class="row between" style="padding:2px;"><span style="font-size:14px;font-weight:600;">Когда писать</span><div class="segmented" id="notifyHourSeg" style="width:196px;"><button type="button" class="seg-btn '+(_S.notifyHour==='09'?'active':'')+'" data-h="09">09:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='13'?'active':'')+'" data-h="13">13:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='19'?'active':'')+'" data-h="19">19:00</button></div></div><button type="button" class="btn primary" id="connectBotBtn">'+_TG+'<span>'+(_tu?'Обновить расписание в боте':'Подключить бота в Telegram')+'</span></button><p class="muted-copy" style="text-align:center;font-size:12px;">Бот пришлёт короткое сообщение в день полива — без лишних календарей</p>';
+    }else{
+      tb='<div class="pills-scroll" id="vacDaysPills">'+[3,7,14,21].map(function(d){return'<button type="button" class="pill-tab '+(_S.vacDays===d?'active':'')+'" data-d="'+d+'">На '+d+' дн.</button>';}).join('')+'</div><div class="box-soft">'+(ev.length?ev.slice(0,5).map(function(e){return'<div class="log-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong class="tabular" style="color:var(--accent);">'+(e.off===0?'Сегодня':_hd(e.date))+'</strong> · '+_e(e.name)+'</span><span style="color:var(--text-2);white-space:nowrap;">'+_e(e.ml||'')+'</span></div>';}).join('')+(ev.length>5?'<div class="muted-copy" style="font-size:12px;padding-top:2px;">И ещё '+(ev.length-5)+' полив.</div>':''):'<span class="muted-copy">За эти '+_S.vacDays+' дн. полив не понадобится.</span>')+'</div><button type="button" class="btn primary" id="copyVacTextBtn">Скопировать список другу</button><div class="grid-2"><button type="button" class="btn soft sm" id="copyVacLinkBtn">Ссылка-чеклист</button><button type="button" class="btn soft sm" id="previewSitterBtn">Предпросмотр</button></div>';
+    }
+    _oS('<div class="row between"><h2 class="sheet-title">График</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><div class="segmented two" id="remindTabSeg"><button type="button" class="seg-btn '+(_rt==='bot'?'active':'')+'" data-t="bot">Уведомления</button><button type="button" class="seg-btn '+(_rt==='vac'?'active':'')+'" data-t="vac">Отпуск</button></div>'+tb,!!ps);
+    _g('remindTabSeg').querySelectorAll('.seg-btn').forEach(function(b){b.addEventListener('click',function(){_rt=b.dataset.t;_hp('light');_oR(false);});});
+    if(_rt==='bot'){
+      _g('swTgNotify').addEventListener('click',function(){_S.tgNotify=!_S.tgNotify;_sv();_hp('light');_oR(true);_ts(_S.tgNotify?'Уведомления включены':'Уведомления на паузе');});
+      _g('notifyHourSeg').querySelectorAll('.seg-btn').forEach(function(b){b.addEventListener('click',function(){_S.notifyHour=b.dataset.h;_sv();_hp('light');_oR(true);});});
+      _g('connectBotBtn').addEventListener('click',_cb);
+    }else{
+      _g('vacDaysPills').querySelectorAll('.pill-tab').forEach(function(b){b.addEventListener('click',function(){_S.vacDays=+b.dataset.d||7;_sv();_oR(true);});});
+      _g('copyVacTextBtn').addEventListener('click',function(){_cp(_vt(_S.vacDays,ev),'Список полива скопирован');});
+      _g('copyVacLinkBtn').addEventListener('click',function(){if(!_S.plants.length){_ts('Сначала добавьте цветок');return;}_cp(_w.location.href.split('#')[0]+'#care='+_ec(),_w.location.protocol==='file:'?'Ссылка скопирована (работает после публикации)':'Интерактивная ссылка скопирована');});
+      _g('previewSitterBtn').addEventListener('click',function(){if(!_S.plants.length){_ts('Сначала добавьте цветок');return;}_ss={a:true,p:true,pl:_dc(_ec()),k:'',d:{}}; _cS();_rn(false);});
+    }
+  }
+  function _oD(ps){
+    if(!_S.plants.length){_oS('<div class="row between"><h2 class="sheet-title">Листья</h2><button type="button" class="icon-close" id="sheetCloseBtn">'+_CL+'</button></div><p class="muted-copy">Сначала добавьте цветок, чтобы применить подсказку.</p>');return;}
+    if(!_dp||!_S.plants.some(function(x){return x.id===_dp;}))_dp=_S.plants[0].id;
+    var tg=_S.plants.find(function(x){return x.id===_dp;}),as=tg&&tg.isBouquet?_BS:_SY;
+    _oS('<div class="row between"><h2 class="sheet-title">'+(tg&&tg.isBouquet?'Уход за букетом':'Что с листьями?')+'</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><div class="pills-scroll" id="docPlantPills">'+_S.plants.map(function(p){return'<button type="button" class="pill-tab '+(p.id===_dp?'active':'')+'" data-id="'+_e(p.id)+'">'+_e(_pt(p))+'</button>';}).join('')+'</div><div style="display:flex;flex-direction:column;gap:9px;">'+as.map(function(s){return'<div class="box-soft"><strong style="font-size:14.5px;">'+_e(s.t)+'</strong><p class="muted-copy">'+_e(s.c)+'</p><button type="button" class="btn soft sm doc-apply" data-sid="'+s.id+'" style="width:auto;align-self:flex-start;color:var(--accent);">'+_e(s.b)+' · '+_e(_pt(tg))+'</button></div>';}).join('')+'</div>',!!ps);
+    _g('docPlantPills').querySelectorAll('.pill-tab').forEach(function(b){b.addEventListener('click',function(){_dp=b.dataset.id;_oD(true);});});
+    _d.querySelectorAll('.doc-apply').forEach(function(b){
+      b.addEventListener('click',function(){
+        var sy=as.find(function(x){return x.id===b.dataset.sid;}),p=_S.plants.find(function(x){return x.id===_dp;});if(!sy||!p)return;
+        var pv=_sn();
+        if(sy.k==='wet'){p.snooze=(p.snooze||0)+2;p.cal=Math.min(10,(p.cal||0)+1);}
+        else if(sy.k==='dry'){p.snooze=0;p.cal=Math.max(-5,(p.cal||0)-1);}
+        else if(sy.k==='tip')p.tip=sy.x;
+        _sv();_hp('light');_rn(false);_cS();_ts('Обновлено для «'+_pt(p)+'»',function(){_rs(pv);});
+      });
+    });
+  }
+  function _oPl(rs){
+    var tl=_tl(),ss=_S.plusLifetime?'Роса Плюс активирован навсегда — спасибо за поддержку!':tl>0?'Пробный Плюс активен · осталось '+tl+' дн.':(rs||'Все функции Росы бесплатны. Подписка снимает единственное ограничение — лимит в '+_0xC.fl+' цветка.');
+    var ct=_S.plusLifetime?'Плюс уже активен':(!_S.trialUsed&&tl===0)?'Попробовать '+_0xC.td+' дней бесплатно':(_spl==='life'?'Оформить навсегда — '+_0xC.plr+' ₽ ('+_0xC.pls+' ⭐)':'Оформить на месяц — '+_0xC.pmr+' ₽ ('+_0xC.pms+' ⭐)');
+    _oS('<div class="row between"><div class="row" style="gap:8px;"><h2 class="sheet-title">Роса Плюс</h2><span class="plus-dot">PRO</span></div><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><p class="muted-copy">'+_e(ss)+'</p><div class="box-soft perk-list">'+['Безлимитное количество цветов и букетов (бесплатно до '+_0xC.fl+')','Все функции уже открыты бесплатно: подкормки, бот, отпуск, история','Один аккаунт для Android-приложения, Telegram Mini App и бота'].map(function(t){return'<div class="perk-item"><span class="perk-check">'+_CS+'</span><span>'+_e(t)+'</span></div>';}).join('')+'</div>'+(!_S.plusLifetime?'<div class="grid-2"><button type="button" class="plan-card '+(_spl==='month'?'selected':'')+'" data-plan="month"><span class="muted-copy" style="font-size:12px;">Месяц</span><span class="plan-price tabular">'+_0xC.pmr+' ₽</span><span class="muted-copy" style="font-size:11.5px;">или '+_0xC.pms+' ⭐ в Telegram</span></button><button type="button" class="plan-card '+(_spl==='life'?'selected':'')+'" data-plan="life"><span class="plan-tag">Выгоднее</span><span class="muted-copy" style="font-size:12px;">Навсегда</span><span class="plan-price tabular">'+_0xC.plr+' ₽</span><span class="muted-copy" style="font-size:11.5px;">или '+_0xC.pls+' ⭐ один раз</span></button></div><button type="button" class="btn primary" id="plusPrimaryCta">'+_e(ct)+'</button><form id="keyForm" class="row" style="margin-top:2px;"><input class="input" id="keyInput" type="text" placeholder="Ключ активации (ROSA-...)" /><button type="submit" class="btn soft sm" style="width:auto;padding:0 14px;">Ввести</button></form>':''));
+    _d.querySelectorAll('.plan-card').forEach(function(c){c.addEventListener('click',function(){_spl=c.dataset.plan;_hp('light');_oPl(rs);});});
+    var pc=_g('plusPrimaryCta');
+    if(pc)pc.addEventListener('click',function(){
+      if(!_S.trialUsed&&_tl()===0){_S.trialUsed=true;_S.trialUntilYmd=_ad(_td(),_0xC.td-1);_sv();_dr();_hp('success');_cS();_rn(true);_ts('Пробный Роса Плюс активирован на '+_0xC.td+' дней');return;}
+      var u=_spl==='life'?_0xC.payL:_0xC.payM;
+      if(u)_ox(u);else _ox('https://t.me/'+_0xC.bot+'?start=buy_'+_spl);
+    });
+    var kf=_g('keyForm');
+    if(kf)kf.addEventListener('submit',function(e){e.preventDefault();if(_vk(_g('keyInput').value)){_S.plusLifetime=true;_sv();_dr();_hp('success');_cS();_rn(true);_ts('Роса Плюс активирован навсегда!');}else _ts('Ключ не подошёл — проверьте символы');});
+  }
+  function _oM(ps){
+    var pl=_ip(),tl=_tl(),st=_S.plusLifetime?'Роса Плюс · Навсегда':tl>0?'Пробный Плюс · '+tl+' дн.':'Роса Плюс';
+    var sd=_S.plusLifetime?'Безлимит цветов и букетов открыт навсегда':tl>0?'Безлимит открыт · можно оформить навсегда':'Сейчас '+_S.plants.length+' из '+_0xC.fl+' · все функции бесплатны';
+    var al=_tu?_e(_tu.first_name+(_tu.username?' (@'+_tu.username+')':'')):'Откройте в Telegram для облака и бота';
+    _oS('<div class="row between"><h2 class="sheet-title">Настройки</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><button type="button" class="plus-banner" id="openPlusFromMore"><div><div style="font-size:15px;font-weight:700;">'+_e(st)+'</div><div class="muted-copy" style="font-size:12.5px;">'+_e(sd)+'</div></div><span class="plus-dot">'+(pl?'Открыто':'Подробнее')+'</span></button><div class="box-soft"><div class="row between"><div class="row" style="gap:7px;font-size:14px;font-weight:600;color:var(--blue);">'+_TG+'<span style="color:var(--text);">Аккаунт Telegram</span></div><span class="plus-dot" style="background:'+(_tc?'var(--accent-soft)':'var(--surface-soft)')+';color:'+(_tc?'var(--accent)':'var(--text-2)')+';">'+(_tc?'Синхронизирован':'Локально')+'</span></div><div class="muted-copy" style="font-size:12.5px;">'+al+'</div></div><div class="toggle-row"><span>Тёмная тема</span><button type="button" class="switch '+(_S.theme==='dark'?'on':'')+'" id="swTheme" aria-label="Тёмная тема"></button></div><div class="toggle-row"><span>Звук капли</span><button type="button" class="switch '+(_S.sound?'on':'')+'" id="swSound" aria-label="Звук капли"></button></div><button type="button" class="btn danger sm" id="clearAllBtn">Очистить список цветов</button><div style="text-align:center;font-size:11px;color:var(--text-3);padding-top:2px;">Роса · синхронизация с Telegram</div>',!!ps);
+    _g('openPlusFromMore').addEventListener('click',function(){_oPl();});
+    _g('swTheme').addEventListener('click',function(){_S.theme=_S.theme==='dark'?'light':'dark';_sv();_rn(false);_oM(true);});
+    _g('swSound').addEventListener('click',function(){_S.sound=!_S.sound;_sv();if(_S.sound)_dr();_oM(true);});
+    _g('clearAllBtn').addEventListener('click',function(){if(!_S.plants.length){_ts('Список уже пуст');return;}var pv=_sn();_S.plants=[];_S.isDemo=false;_sv();_cS();_rn(false);_ts('Список очищен',function(){_rs(pv);});});
+  }
+  function _hr(){
+    var m=(_w.location.hash||'').match(/[#&]?care=([^&]+)/);
+    if(!m){if(_ss.a&&!_ss.p)_ss.a=false;return;}
+    var pl=_dc(m[1]);if(!pl){_ts('Ссылка памятки повреждена');return;}
+    var k='rosa_sit_'+m[1].slice(0,20),dn={};try{dn=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(x){}
+    _ss={a:true,p:false,pl:pl,k:k,d:dn};
+  }
+  function _it(){
+    var ua=navigator.userAgent||'';
+    if(_w.location.search.indexOf('tgWebApp')===-1&&_w.location.hash.indexOf('tgWebApp')===-1&&ua.indexOf('Telegram')===-1)return;
+    var s=_d.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.async=true;
+    s.onload=function(){
+      var tg=_w.Telegram&&_w.Telegram.WebApp;if(!tg)return;
+      tg.ready();tg.expand();
+      if(tg.initDataUnsafe&&tg.initDataUnsafe.user){_tu=tg.initDataUnsafe.user;if(_S.ownerName==='Мой сад'&&_tu.first_name)_S.ownerName='Сад · '+_tu.first_name;}
+      if(tg.colorScheme==='dark'||tg.colorScheme==='light'){_S.theme=tg.colorScheme;_at();}
+      if(tg.CloudStorage&&typeof tg.CloudStorage.getItem==='function'){
+        _tc=true;
+        tg.CloudStorage.getItem('rosa_garden',function(e,v){
+          if(e||!v)return;
+          try{
+            var c=JSON.parse(v);
+            if(c&&Array.isArray(c.plants)&&(_S.isDemo||!_S.plants.length)){
+              _S.plants=c.plants;_S.isDemo=!!c.isDemo;_S.tgNotify=c.tgNotify!==false;
+              if(c.notifyHour)_S.notifyHour=c.notifyHour;if(c.plusLifetime)_S.plusLifetime=true;
+              if(c.trialUsed)_S.trialUsed=true;if(c.trialUntilYmd)_S.trialUntilYmd=c.trialUntilYmd;
+              try{localStorage.setItem(_SK,JSON.stringify(_S));}catch(x){}
+              _rn(false);
+            }
+          }catch(x){}
+        });
+      }
+      if(tg.onEvent)tg.onEvent('themeChanged',function(){if(tg.colorScheme){_S.theme=tg.colorScheme;_at();}});
+    };
+    _d.head.appendChild(s);
+  }
+  function _in(){
+    _it();
+    _g('clearDemoBtn').addEventListener('click',function(){var pv=_sn();_S.plants=[];_S.isDemo=false;_sv();_rn(false);_ts('Пример очищен',function(){_rs(pv);});});
+    _g('waterAllBtn').addEventListener('click',_wa);
+    _g('openAddBtn').addEventListener('click',function(){_hp('light');_oA();});
+    _g('openRemindBtn').addEventListener('click',function(){_hp('light');_oR();});
+    _g('openDoctorBtn').addEventListener('click',function(){_hp('light');_oD();});
+    _g('openMoreBtn').addEventListener('click',function(){_hp('light');_oM();});
+    _g('sheetBackdrop').addEventListener('click',function(e){if(e.target===e.currentTarget)_cS();});
+    _d.addEventListener('keydown',function(e){if(e.key==='Escape')_cS();});
+    _g('toastUndoBtn').addEventListener('click',function(){if(_uf){var f=_uf;_uf=null;_af=null;_g('toast').classList.remove('show');f();}});
+    _g('toastAltBtn').addEventListener('click',function(){if(_af){var f=_af;_uf=null;_af=null;_g('toast').classList.remove('show');f();}});
+    _w.addEventListener('hashchange',function(){_hr();_rn(false);});
+    _hr();_rn(false);
+  }
+  if(_d.readyState==='loading')_d.addEventListener('DOMContentLoaded',_in);else _in();
+  })(window,document);
+  </script>
+</body>
+</html>
