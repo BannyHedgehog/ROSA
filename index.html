@@ -10,6 +10,7 @@
   <meta name="description" content="Роса — умный полив домашних цветов и букетов" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23169C57'/%3E%3Cpath d='M32 12C32 12 16 29.8 16 40.5a16 16 0 0 0 32 0C48 29.8 32 12 32 12Z' fill='%23fff'/%3E%3C/svg%3E" />
   <title>Роса — умный полив цветов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{--canvas:#E9EDEF;--bg:#F5F5F7;--surface:#FFFFFF;--surface-soft:#EFEFF2;--surface-glass:rgba(255,255,255,.84);--border:rgba(15,23,20,.07);--border-strong:rgba(15,23,20,.13);--text:#111814;--text-2:#5B6961;--text-3:#89978F;--accent:#169C57;--accent-soft:rgba(22,156,87,.11);--accent-glow:rgba(22,156,87,.28);--amber:#D97706;--amber-soft:rgba(217,119,6,.12);--crimson:#DC2626;--crimson-soft:rgba(220,38,38,.11);--blue:#2563EB;--blue-soft:rgba(37,99,235,.11);--violet:#7C3AED;--violet-soft:rgba(124,58,237,.11);--rose:#E11D48;--rose-soft:rgba(225,29,72,.11);--shadow-shell:0 28px 80px rgba(10,20,14,.13),0 4px 16px rgba(10,20,14,.05);--shadow-card:0 1px 2px rgba(10,20,14,.03),0 6px 18px rgba(10,20,14,.03);--shadow-dock:0 12px 32px rgba(10,20,14,.12),0 2px 8px rgba(10,20,14,.05);--r-card:22px;--r-pill:999px;--ease-spring:cubic-bezier(.22,1,.36,1);--ease-snap:cubic-bezier(.34,1.56,.64,1)}
     body[data-theme="dark"]{--canvas:#040605;--bg:#0A0D0B;--surface:#151B17;--surface-soft:#1F2822;--surface-glass:rgba(21,27,23,.86);--border:rgba(255,255,255,.075);--border-strong:rgba(255,255,255,.15);--text:#F2F7F4;--text-2:#97A89E;--text-3:#64756B;--accent:#30D158;--accent-soft:rgba(48,209,88,.14);--accent-glow:rgba(48,209,88,.32);--amber:#FF9F0A;--amber-soft:rgba(255,159,10,.15);--crimson:#FF453A;--crimson-soft:rgba(255,69,58,.15);--blue:#0A84FF;--blue-soft:rgba(10,132,255,.16);--violet:#BF5AF2;--violet-soft:rgba(191,90,242,.16);--rose:#FF375F;--rose-soft:rgba(255,55,95,.16);--shadow-shell:0 32px 96px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.08);--shadow-card:0 2px 10px rgba(0,0,0,.25);--shadow-dock:0 16px 38px rgba(0,0,0,.58)}
@@ -164,12 +165,12 @@
     <span id="toastText" style="min-width:0;line-height:1.3;"></span>
     <div class="toast-actions"><button type="button" class="toast-sec hidden" id="toastAltBtn"></button><button type="button" class="toast-undo hidden" id="toastUndoBtn">Отменить</button></div>
   </div>
-  <!-- Конфигурация деплоя: укажите username бота и ссылки оплаты Stars -->
-  <script>window.__ROSA_CFG__={bot:"RosaCareBot",payM:"",payL:""};</script>
-  <!-- Обфусцированное и минифицированное ядро Росы для GitHub Pages -->
+  <!-- Конфигурация деплоя: бот @MoyaRosa_bot; api — HTTPS-адрес вашего бота для синхронизации с чатом (можно также передавать через ?api=...) -->
+  <script>window.__ROSA_CFG__={bot:"MoyaRosa_bot",api:"",payM:"",payL:""};</script>
   <script>
   (function(_w,_d){'use strict';
-  var _0xC=Object.assign({fl:3,td:7,pmr:149,pms:75,plr:490,pls:199,bot:'RosaCareBot',payM:'',payL:''},_w.__ROSA_CFG__||{});
+  var _0xC=Object.assign({fl:3,td:7,pmr:149,pms:75,plr:490,pls:199,bot:'MoyaRosa_bot',api:'',payM:'',payL:''},_w.__ROSA_CFG__||{});
+  (function(){try{var q=new URLSearchParams(_w.location.search).get('api');if(q)_0xC.api=q.replace(/\/+$/,'');}catch(x){}})();
   var _g=function(i){return _d.getElementById(i);};
   var _fc=String.fromCharCode;
   var _SK=_fc(114,111,115,97,95,99,97,114,101,95,118,51);
@@ -295,7 +296,7 @@
     });
   }
   function _id(){return'p_'+Math.random().toString(36).slice(2,9);}
-  function _mk(){
+  function _st0(){
     var t=_td();
     return[
       {id:_id(),name:'Монстера',nickname:'Маруся',svg:'monstera',room:'Гостиная',baseDays:7,fertDays:21,cal:0,snooze:0,ml:'Стакан',tip:'Поливайте, когда верхние 3–4 см грунта подсохли.',lastWatered:_ad(t,-10),lastFert:_ad(t,-25)},
@@ -312,87 +313,163 @@
           if(p.ownerName==null)p.ownerName='Мой сад';
           if(p.notifyHour==null)p.notifyHour=p.icsHour||'09';
           if(p.tgNotify==null)p.tgNotify=true;
+          if(!p.u)p.u=0;
           return p;
         }
       }
     }catch(x){}
-    return{theme:'light',sound:true,isDemo:true,room:'Все',tgNotify:true,notifyHour:'09',vacDays:7,ownerName:'Мой сад',plusLifetime:false,trialUsed:false,trialUntilYmd:'',log:[],plants:_mk()};
+    return{u:0,theme:'light',sound:true,isDemo:true,room:'Все',tgNotify:true,notifyHour:'09',vacDays:7,ownerName:'Мой сад',plusLifetime:false,trialUsed:false,trialUntilYmd:'',log:[],plants:_st0()};
   }
-  var _S=_ld(),_tu=null,_tc=false,_uf=null,_af=null,_tt=null,_adD={catId:'monstera',nick:'',offset:0,room:'Гостиная'},_dp='',_spl='life',_rt='bot',_ss={a:false,p:false,pl:null,k:'',d:{}};
+  var _S=_ld(),_tu=null,_tc=false,_ta=false,_uf=null,_af=null,_tt=null,_adD={catId:'monstera',nick:'',offset:0,room:'Гостиная'},_dp='',_spl='life',_rt='bot',_ss={a:false,p:false,pl:null,k:'',d:{}};
   function _ip(){return _S.plusLifetime||(_S.trialUntilYmd&&_df(_td(),_S.trialUntilYmd)>=0);}
   function _tl(){if(_S.plusLifetime||!_S.trialUntilYmd)return 0;var l=_df(_td(),_S.trialUntilYmd)+1;return l>0?l:0;}
-  function _sv(){
+  function _al(i,n,a){if(!Array.isArray(_S.log))_S.log=[];_S.log.unshift({id:i,name:n,action:a,ymd:_td()});if(_S.log.length>50)_S.log.length=50;}
+  function _sn(){return{plants:JSON.parse(JSON.stringify(_S.plants)),log:JSON.parse(JSON.stringify(_S.log||[])),isDemo:!!_S.isDemo};}
+  function _rs(s){_S.plants=s.plants;_S.log=s.log;_S.isDemo=s.isDemo;_sv();_rn(false);}
+  function _at(){_d.body.dataset.theme=_S.theme==='dark'?'dark':'light';var mt=_d.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',_S.theme==='dark'?'#0A0D0B':'#F5F5F7');}
+  function _mkP(){return{v:3,u:+_S.u||Date.now(),tgNotify:!!_S.tgNotify,notifyHour:_S.notifyHour||'09',plusLifetime:!!_S.plusLifetime,trialUsed:!!_S.trialUsed,trialUntilYmd:_S.trialUntilYmd||'',isDemo:!!_S.isDemo,plants:_S.plants.slice(0,35)};}
+  function _mg(c){
+    if(!c||!Array.isArray(c.plants))return false;
+    var cu=+c.u||0,lu=+_S.u||0,ch=false;
+    if(c.plusLifetime&&!_S.plusLifetime){_S.plusLifetime=true;ch=true;}
+    if(c.trialUsed&&!_S.trialUsed){_S.trialUsed=true;ch=true;}
+    if(c.trialUntilYmd&&(!_S.trialUntilYmd||c.trialUntilYmd>_S.trialUntilYmd)){_S.trialUntilYmd=c.trialUntilYmd;ch=true;}
+    if((_S.isDemo&&!c.isDemo)||(cu>lu)){
+      _S.plants=c.plants;_S.isDemo=!!c.isDemo;_S.tgNotify=c.tgNotify!==false;
+      if(c.notifyHour)_S.notifyHour=c.notifyHour;
+      _S.u=Math.max(cu,lu);ch=true;
+    }else if(lu>cu&&!_S.isDemo){
+      _sv(true);
+    }
+    if(ch){try{localStorage.setItem(_SK,JSON.stringify(_S));}catch(x){}_rn(false);}
+    return ch;
+  }
+  function _sv(nb){
+    if(!nb)_S.u=Date.now();
     try{localStorage.setItem(_SK,JSON.stringify(_S));}catch(x){}
+    var tg=_w.Telegram&&_w.Telegram.WebApp,o=_mkP();
+    if(_0xC.api&&tg&&tg.initData){
+      try{
+        fetch(_0xC.api+'/api/state',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(o)})
+          .then(function(r){return r.ok?r.json():null;})
+          .then(function(d){if(d){_ta=true;_mg(d);}})
+          .catch(function(){});
+      }catch(x){}
+    }
     try{
-      var tg=_w.Telegram&&_w.Telegram.WebApp;
       if(!tg||!tg.CloudStorage||typeof tg.CloudStorage.setItem!=='function')return;
-      var q=JSON.stringify({v:3,tgNotify:!!_S.tgNotify,notifyHour:_S.notifyHour||'09',plusLifetime:!!_S.plusLifetime,trialUsed:!!_S.trialUsed,trialUntilYmd:_S.trialUntilYmd||'',isDemo:!!_S.isDemo,plants:_S.plants.slice(0,35)});
-      if(q.length<=4000)tg.CloudStorage.setItem('rosa_garden',q,function(){});
+      var q=JSON.stringify(o);
+      if(new TextEncoder().encode(q).length>4000){
+        o.plants=o.plants.map(function(p){var z=Object.assign({},p);delete z.tip;return z;});
+        q=JSON.stringify(o);
+      }
+      if(new TextEncoder().encode(q).length<=4090)tg.CloudStorage.setItem('rosa_garden',q,function(){});
     }catch(x){}
   }
-  function _lg(i,n,a){if(!Array.isArray(_S.log))_S.log=[];_S.log.unshift({id:i,name:n,action:a,ymd:_td()});if(_S.log.length>50)_S.log.length=50;}
-  function _sn(){return{p:JSON.parse(JSON.stringify(_S.plants)),l:JSON.parse(JSON.stringify(_S.log||[])),d:!!_S.isDemo};}
-  function _rs(s){_S.plants=s.p;_S.log=s.l;_S.isDemo=s.d;_sv();_rn(false);}
-  function _u2b(s){var b=new TextEncoder().encode(s),o='',i=0;for(;i<b.length;i++)o+=_fc(b[i]);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');}
-  function _b2u(s){var c=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';var b=atob(c),a=new Uint8Array(b.length),i=0;for(;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder().decode(a);}
+  function _pc(manual){
+    var tg=_w.Telegram&&_w.Telegram.WebApp;
+    if(!tg)return;
+    if(_0xC.api&&tg.initData){
+      try{
+        fetch(_0xC.api+'/api/state',{headers:{'X-Telegram-Init-Data':tg.initData}})
+          .then(function(r){return r.ok?r.json():null;})
+          .then(function(d){
+            if(!d)return;
+            _ta=true;
+            var ch=_mg(d);
+            if(manual)_ts(ch?'Синхронизировано с ботом':'Данные актуальны');
+          })
+          .catch(function(){if(manual)_ts('Сервер бота недоступен');});
+      }catch(x){}
+    }
+    if(!tg.CloudStorage||typeof tg.CloudStorage.getItem!=='function')return;
+    _tc=true;
+    tg.CloudStorage.getItem('rosa_garden',function(e,v){
+      if(e)return;
+      if(!v){if(!_S.isDemo)_sv(true);if(manual&&!_ta)_ts('Сохранено в облако Telegram');return;}
+      try{
+        var ch=_mg(JSON.parse(v));
+        if(manual&&!_ta)_ts(ch?'Обновлено из облака Telegram':'Данные актуальны');
+      }catch(x){}
+    });
+  }
+  function _ts(m,u,a){
+    var el=_g('toast');_g('toastText').textContent=m;_uf=typeof u==='function'?u:null;_af=a&&typeof a.fn==='function'?a.fn:null;
+    var ab=_g('toastAltBtn');ab.textContent=a?a.label:'';ab.classList.toggle('hidden',!_af);
+    _g('toastUndoBtn').classList.toggle('hidden',!_uf);el.classList.add('show');
+    clearTimeout(_tt);_tt=setTimeout(function(){el.classList.remove('show');_uf=null;_af=null;},(_uf||_af)?4800:2600);
+  }
+  function _cp(tx,ok){
+    var dn=false;
+    try{var ta=_d.createElement('textarea');ta.value=tx;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';_d.body.appendChild(ta);ta.select();dn=_d.execCommand('copy');_d.body.removeChild(ta);}catch(x){}
+    if(dn){_ts(ok);return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){_ts(ok);},function(){_ts('Не удалось скопировать');});
+    else _ts('Не удалось скопировать');
+  }
+  function _ox(u){
+    if(!u)return;
+    try{
+      if(_w.RosaAndroid&&typeof _w.RosaAndroid.openUrl==='function'){_w.RosaAndroid.openUrl(u);return;}
+      var tg=_w.Telegram&&_w.Telegram.WebApp;
+      if(tg&&typeof tg.openTelegramLink==='function'&&u.indexOf('https://t.me/')===0){tg.openTelegramLink(u);return;}
+      if(tg&&typeof tg.openLink==='function'){tg.openLink(u);return;}
+    }catch(x){}
+    _w.open(u,'_blank','noopener');
+  }
+  function _bp(pl){
+    var u=pl==='life'?_0xC.payL:_0xC.payM,tg=_w.Telegram&&_w.Telegram.WebApp;
+    if(u&&tg&&typeof tg.openInvoice==='function'&&u.indexOf('https://t.me/$')===0){
+      tg.openInvoice(u,function(st){
+        if(st==='paid'){
+          if(pl==='life')_S.plusLifetime=true;else _S.trialUntilYmd=_ad(_td(),30);
+          _sv();_dr();_hp('success');_cS();_rn(true);
+          _ts(pl==='life'?'Роса Плюс активирован навсегда!':'Роса Плюс активирован на 30 дней!');
+        }
+      });
+      return;
+    }
+    var target=u||('https://t.me/'+_0xC.bot+'?start=buy_'+pl);
+    _hp('light');
+    _ox(target);
+    _ts('Открываем @'+_0xC.bot+' для оплаты в Stars ⭐');
+  }
+  function _u8(s){var b=new TextEncoder().encode(s),o='';for(var i=0;i<b.length;i++)o+=_fc(b[i]);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');}
+  function _b8(s){var c=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4!==0)c+='=';var b=atob(c),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder().decode(a);}
   function _ec(){
     var t=_td();
-    return _u2b(JSON.stringify([2,String(_S.ownerName||'Мой сад').trim().slice(0,32),Math.max(1,Math.min(60,+_S.vacDays||7)),t,_S.plants.slice(0,40).map(function(p){
-      var s=_st(p,t);return[_pt(p).slice(0,56),String(p.room||'').slice(0,20),s.nx,s.iv,String(p.ml||'').slice(0,18),String(p.tip||'').slice(0,80)];
-    })]));
+    return _u8(JSON.stringify([2,String(_S.ownerName||'Мой сад').trim().slice(0,32),Math.max(1,Math.min(60,+_S.vacDays||7)),t,_S.plants.slice(0,40).map(function(p){var s=_st(p,t);return[_pt(p).slice(0,56),String(p.room||'').slice(0,20),s.nx,s.iv,String(p.ml||'').slice(0,18),String(p.tip||'').slice(0,80)];})]));
   }
-  function _dc(k){
-    if(!k||k.length>14000)return null;
+  function _dc(tk){
+    if(!tk||tk.length>14000)return null;
     try{
-      var a=JSON.parse(_b2u(k.trim()));if(!Array.isArray(a)||!Array.isArray(a[4]))return null;
-      return{ownerName:String(a[1]||'Мой сад').slice(0,32),days:Math.max(1,Math.min(60,+a[2]||7)),startYmd:/^\d{4}-\d{2}-\d{2}$/.test(a[3])?a[3]:_td(),items:a[4].filter(function(r){return Array.isArray(r)&&r[0];}).map(function(r,i){return{id:'v_'+i,name:String(r[0]).slice(0,56),room:String(r[1]||'').slice(0,20),nextDue:String(r[2]||_td()),interval:Math.max(1,+r[3]||7),ml:String(r[4]||'200 мл').slice(0,18),tip:String(r[5]||'').slice(0,80)};})};
+      var a=JSON.parse(_b8(tk.trim()));if(!Array.isArray(a)||!Array.isArray(a[4]))return null;
+      return{ownerName:String(a[1]||'Мой сад').slice(0,32),days:Math.max(1,Math.min(60,+a[2]||7)),startYmd:/^\d{4}-\d{2}-\d{2}$/.test(a[3])?a[3]:_td(),items:a[4].filter(function(r){return Array.isArray(r)&&r[0];}).map(function(r,i){return{id:'v_'+i,name:String(r[0]).slice(0,56),room:String(r[1]||'').slice(0,20),nextDue:String(r[2]||_td()),interval:Math.max(1,+r[3]||7),ml:String(r[4]||'').slice(0,18),tip:String(r[5]||'').slice(0,80)};})};
     }catch(x){return null;}
   }
   function _ex(pl){
-    var t=_td(),s=pl.startYmd||t,e=_ad(s,pl.days-1),o=[];
+    var t=_td(),st=pl.startYmd||t,en=_ad(st,pl.days-1),o=[];
     pl.items.forEach(function(it){
-      var c=/^\d{4}-\d{2}-\d{2}$/.test(it.nextDue)?it.nextDue:s,g=0;
-      if(_df(s,c)<0){o.push({key:it.id+'@'+s,date:s,off:_df(t,s),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(s,it.interval);}
-      while(_df(c,e)>=0&&g<60){o.push({key:it.id+'@'+c,date:c,off:_df(t,c),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(c,it.interval);g++;}
+      var c=/^\d{4}-\d{2}-\d{2}$/.test(it.nextDue)?it.nextDue:st;
+      if(_df(st,c)<0){o.push({key:it.id+'@'+st,date:st,offFromToday:_df(t,st),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(st,it.interval);}
+      var g=0;while(_df(c,en)>=0&&g<60){o.push({key:it.id+'@'+c,date:c,offFromToday:_df(t,c),name:it.name,room:it.room,ml:it.ml,tip:it.tip});c=_ad(c,it.interval);g++;}
     });
     o.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.name.localeCompare(b.name);});
     return o;
   }
   function _ve(ds){
-    var t=_td(),l=[];
+    var t=_td(),ls=[];
     _S.plants.forEach(function(p){
-      var s=_st(p,t),st=s.du<0?t:s.nx,o=_df(t,st);
-      while(o<ds){l.push({date:_ad(t,o),off:o,name:_pt(p),room:p.room,ml:p.isBouquet?'Сменить воду':(p.ml||'')});o+=s.iv;}
+      var s=_st(p,t),st=s.du<0?t:s.nx,of=_df(t,st);
+      while(of<ds){ls.push({date:_ad(t,of),off:of,name:_pt(p),room:p.room,ml:p.isBouquet?'Сменить воду':(p.ml||'')});of+=s.iv;}
     });
-    l.sort(function(a,b){return a.off-b.off||a.name.localeCompare(b.name);});
-    return l;
+    ls.sort(function(a,b){return a.off-b.off||a.name.localeCompare(b.name);});
+    return ls;
   }
   function _vt(ds,ev){
     if(!ev.length)return'За '+ds+' дн. цветы поливать не нужно.';
-    var l=['Полив цветов ('+(_S.ownerName||'Мой сад')+', '+ds+' дн.):'];
-    ev.forEach(function(e){var d=e.off===0?'Сегодня':_hd(e.date);l.push('• '+d+' — '+e.name+(e.ml?' ('+e.ml+(e.room?', '+e.room:'')+')':(e.room?' ('+e.room+')':'')));});
-    l.push('\nСделано в Росе');return l.join('\n');
-  }
-  function _ts(m,u,al){
-    var el=_g('toast');_g('toastText').textContent=m;
-    _uf=typeof u==='function'?u:null;_af=al&&typeof al.fn==='function'?al.fn:null;
-    var ab=_g('toastAltBtn');ab.textContent=al?al.label:'';ab.classList.toggle('hidden',!_af);
-    _g('toastUndoBtn').classList.toggle('hidden',!_uf);el.classList.add('show');
-    clearTimeout(_tt);_tt=setTimeout(function(){el.classList.remove('show');_uf=null;_af=null;},(_uf||_af)?4800:2500);
-  }
-  function _cp(t,ok){
-    var d=false;
-    try{var a=_d.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';_d.body.appendChild(a);a.select();d=_d.execCommand('copy');_d.body.removeChild(a);}catch(x){}
-    if(d){_ts(ok);return;}
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){_ts(ok);},function(){_ts('Не удалось скопировать');});
-    else _ts('Не удалось скопировать');
-  }
-  function _ox(u){
-    if(!u)return;
-    if(_w.RosaAndroid&&typeof _w.RosaAndroid.openExternal==='function'){_w.RosaAndroid.openExternal(u);return;}
-    var tg=_w.Telegram&&_w.Telegram.WebApp;
-    if(tg&&typeof tg.openTelegramLink==='function'&&u.indexOf('https://t.me/')===0)tg.openTelegramLink(u);
-    else _w.open(u,'_blank','noopener');
+    var ls=['Полив цветов ('+(_S.ownerName||'Мой сад')+', '+ds+' дн.):'];
+    ev.forEach(function(e){var d=e.off===0?'Сегодня':_hd(e.date);ls.push('• '+d+' — '+e.name+(e.ml?' ('+e.ml+(e.room?', '+e.room:'')+')':(e.room?' ('+e.room+')':'')));});
+    ls.push('\nСделано в Росе');return ls.join('\n');
   }
   function _wp(id,ce,te){
     var p=_S.plants.find(function(x){return x.id===id;});if(!p)return;
@@ -400,13 +477,13 @@
     if(p.lastWatered===t){_ts(p.isBouquet?lb+' — вода уже свежая':lb+' — уже полито сегодня');return;}
     var pv=_sn(),wf=!p.isBouquet&&s.fd,pf=p.lastFert;
     p.lastWatered=t;p.snooze=0;
-    if(wf){p.lastFert=t;_lg(p.id,lb,'Полив + подкормка');}else _lg(p.id,lb,p.isBouquet?'Смена воды':'Полив');
+    if(wf){p.lastFert=t;_al(p.id,lb,'Полив + подкормка');}else _al(p.id,lb,p.isBouquet?'Смена воды':'Полив');
     _sv();_dr();
-    var al=_S.plants.every(function(x){return _st(x,t).du>0;});_hp(al?'success':'heavy');
+    var cl=_S.plants.every(function(x){return _st(x,t).du>0;});_hp(cl?'success':'heavy');
     if(ce){ce.classList.remove('wave');void ce.offsetWidth;ce.classList.add('wave');}
     if(te)te.classList.add('pop');
-    setTimeout(function(){_rn(al);if(al)_sp();},ce?210:0);
-    _ts(p.isBouquet?lb+' — вода обновлена':wf?lb+' — полито с подкормкой':lb+' — полито',function(){_rs(pv);_ts('Отменено');},wf?{label:'Без подкормки',fn:function(){var q=_S.plants.find(function(x){return x.id===id;});if(q)q.lastFert=pf;if(_S.log&&_S.log[0]&&_S.log[0].id===id)_S.log[0].action='Полив';_sv();_rn(false);_ts('Полив засчитан · подкормка в следующий раз');}}:null);
+    setTimeout(function(){_rn(cl);if(cl)_sp();},ce?210:0);
+    _ts(p.isBouquet?lb+' — вода обновлена':wf?lb+' — полито с подкормкой':lb+' — полито',function(){_rs(pv);_ts('Отменено');},wf?{label:'Без подкормки',fn:function(){var tg=_S.plants.find(function(x){return x.id===id;});if(tg)tg.lastFert=pf;if(_S.log&&_S.log[0]&&_S.log[0].id===id)_S.log[0].action='Полив';_sv();_rn(false);_ts('Полив засчитан · подкормка в следующий раз');}}:null);
   }
   function _wa(){
     var t=_td(),du=_S.plants.filter(function(p){return _st(p,t).du<=0;});if(!du.length)return;
@@ -414,41 +491,37 @@
     du.forEach(function(p){
       var s=_st(p,t),df=!p.isBouquet&&s.fd;
       if(df){fb.push({id:p.id,pf:p.lastFert});p.lastFert=t;}
-      p.lastWatered=t;p.snooze=0;_lg(p.id,_pt(p),p.isBouquet?'Смена воды':df?'Полив + подкормка':'Полив');
+      p.lastWatered=t;p.snooze=0;_al(p.id,_pt(p),p.isBouquet?'Смена воды':df?'Полив + подкормка':'Полив');
     });
     _sv();_dr();_hp('success');_rn(true);_sp();
-    _ts(fb.length?'Полито: '+du.length+' (с подкормкой)':'Полито: '+du.length,function(){_rs(pv);},fb.length?{label:'Без подкормки',fn:function(){fb.forEach(function(k){var q=_S.plants.find(function(x){return x.id===k.id;});if(q)q.lastFert=k.pf;});(_S.log||[]).slice(0,du.length).forEach(function(l){if(l.action==='Полив + подкормка')l.action='Полив';});_sv();_rn(false);_ts('Полито без подкормки');}}:null);
+    _ts(fb.length?'Полито: '+du.length+' (с подкормкой)':'Полито: '+du.length,function(){_rs(pv);},fb.length?{label:'Без подкормки',fn:function(){fb.forEach(function(it){var tg=_S.plants.find(function(x){return x.id===it.id;});if(tg)tg.lastFert=it.pf;});(_S.log||[]).slice(0,du.length).forEach(function(l){if(l.action==='Полив + подкормка')l.action='Полив';});_sv();_rn(false);_ts('Полито без подкормки');}}:null);
   }
-  function _at(){
-    _d.body.dataset.theme=_S.theme==='dark'?'dark':'light';
-    var m=_d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',_S.theme==='dark'?'#0A0D0B':'#F5F5F7');
-  }
-  function _rc(x,q){
-    var p=x.p,s=x.s,b=!!p.isBouquet,fn=!b&&s.fd&&s.du<=0,fs=!b&&s.fd&&s.du>0&&!s.wt;
-    var it=fn?'violet':s.cd==='overdue'?'crimson':s.cd==='due'?'amber':b?'rose':'';
-    var w=s.du<0?'Просрочено '+Math.abs(s.du)+' дн.':s.du===0?(b?'Сменить воду':'Сегодня'):s.wt?(b?'Вода свежая':'Полито')+' · через '+s.du+' дн.':s.du===1?'Завтра':'Через '+s.du+' дн.';
+  function _rc(en,qi){
+    var p=en.p,s=en.s,bq=!!p.isBouquet,fn=!bq&&s.fd&&s.du<=0,fs=!bq&&s.fd&&s.du>0&&!s.wt;
+    var it=fn?'violet':s.cd==='overdue'?'crimson':s.cd==='due'?'amber':bq?'rose':'';
+    var wd=s.du<0?'Просрочено '+Math.abs(s.du)+' дн.':s.du===0?(bq?'Сменить воду':'Сегодня'):s.wt?(bq?'Вода свежая':'Полито')+' · через '+s.du+' дн.':s.du===1?'Завтра':'Через '+s.du+' дн.';
     var tc=fn?'fert':s.cd==='overdue'?'overdue':s.cd==='due'?'due':s.wt?'done':'soon';
     var ts=s.wt?_CK:(fn?_DT:(s.du<=0?_DF:_DO));
-    var me=b?'<span>·</span><span>В вазе'+(p.room?', '+_e(p.room):'')+'</span>':fn?'<span>·</span><span class="st-word fert">Полив + подкормка</span>':fs?'<span>·</span><span class="st-word fert">+ подкормка</span>':(p.ml?'<span>·</span><span>'+_e(p.ml)+'</span>':'');
-    var sl=b?'Вода свежая':fn?'Полив + подкормка':'Полито';
-    return'<div class="swipe-shell"><div class="swipe-bg'+(fn?' fert':'')+'">'+(fn?_DT:_DF)+'<span>'+sl+'</span></div><div class="plant-card'+(q?' quiet':'')+'" data-id="'+_e(p.id)+'"><div class="bot-icon '+it+'">'+(_IC[p.svg]||(b?_IC.bouquet:_IC.monstera))+'</div><div class="plant-mid"><div class="plant-name-row"><div class="plant-name">'+_ph(p)+'</div></div><div class="plant-meta"><span class="st-word '+s.cd+'">'+w+'</span>'+me+'</div><div class="hydro-track"><div class="hydro-bar '+s.cd+'" style="width:'+s.pc+'%;"></div></div></div><button type="button" class="water-trigger '+tc+'" aria-label="'+(b?'Сменить воду ':'Полить ')+_e(_pt(p))+'">'+ts+'</button></div></div>';
+    var me=bq?'<span>·</span><span>В вазе'+(p.room?', '+_e(p.room):'')+'</span>':fn?'<span>·</span><span class="st-word fert">Полив + подкормка</span>':fs?'<span>·</span><span class="st-word fert">+ подкормка</span>':(p.ml?'<span>·</span><span>'+_e(p.ml)+'</span>':'');
+    var sl=bq?'Вода свежая':fn?'Полив + подкормка':'Полито';
+    return'<div class="swipe-shell"><div class="swipe-bg'+(fn?' fert':'')+'">'+(fn?_DT:_DF)+'<span>'+sl+'</span></div><div class="plant-card'+(qi?' quiet':'')+'" data-id="'+_e(p.id)+'"><div class="bot-icon '+it+'">'+(_IC[p.svg]||(bq?_IC.bouquet:_IC.monstera))+'</div><div class="plant-mid"><div class="plant-name-row"><div class="plant-name">'+_ph(p)+'</div></div><div class="plant-meta"><span class="st-word '+s.cd+'">'+wd+'</span>'+me+'</div><div class="hydro-track"><div class="hydro-bar '+s.cd+'" style="width:'+s.pc+'%;"></div></div></div><button type="button" class="water-trigger '+tc+'" aria-label="'+(bq?'Сменить воду ':'Полить ')+_e(_pt(p))+'">'+ts+'</button></div></div>';
   }
   function _rsC(){
-    var pl=_ss.pl,tk=_ex(pl),dn=tk.filter(function(t){return!!_ss.d[t.key];}).length,pc=tk.length?Math.round(dn/tk.length*100):100,C=169.65,h='';
+    var pl=_ss.pl,tk=_ex(pl),dc=tk.filter(function(t){return!!_ss.d[t.key];}).length,pc=tk.length?Math.round(dc/tk.length*100):100,C=169.65,h='';
     if(_ss.p)h+='<div class="demo-strip"><span>Предпросмотр памятки для друга</span><button type="button" id="exitSitterPreviewBtn">Вернуться</button></div>';
-    h+='<section class="hero'+(pc===100?' calm':'')+'"><div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 68 68"><circle class="ring-track" cx="34" cy="34" r="27"></circle><circle class="ring-fill" cx="34" cy="34" r="27" stroke-dasharray="169.65" stroke-dashoffset="'+(C-C*pc/100)+'"></circle></svg><span class="ring-val tabular">'+pc+'%</span></div><div class="hero-copy"><div class="hero-title">'+_e(pl.ownerName)+'</div><div class="hero-sub">План на '+pl.days+' дн. · сделано '+dn+' из '+tk.length+'</div></div></section>';
+    h+='<section class="hero'+(pc===100?' calm':'')+'"><div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 68 68"><circle class="ring-track" cx="34" cy="34" r="27"></circle><circle class="ring-fill" cx="34" cy="34" r="27" stroke-dasharray="169.65" stroke-dashoffset="'+(C-C*pc/100)+'"></circle></svg><span class="ring-val tabular">'+pc+'%</span></div><div class="hero-copy"><div class="hero-title">'+_e(pl.ownerName)+'</div><div class="hero-sub">План на '+pl.days+' дн. · сделано '+dc+' из '+tk.length+'</div></div></section>';
     if(!tk.length)h+='<div class="empty-state"><div style="font-weight:700;">Полив не потребуется</div><p class="muted-copy">За эти '+pl.days+' дн. все растения спокойно дождутся хозяина.</p></div>';
     else{
       var cd='';
       tk.forEach(function(t){
-        if(t.date!==cd){cd=t.date;var lb=t.off===0?'Сегодня · '+_hd(t.date):t.off===1?'Завтра · '+_hd(t.date):_hd(t.date);h+='<div class="sitter-day-head">'+_e(lb)+'</div>';}
-        var ch=!!_ss.d[t.key],tc=ch?'done':t.off<=0?'due':'soon';
-        h+='<div class="plant-card'+(ch?' quiet':'')+'" data-skey="'+_e(t.key)+'"><div class="bot-icon '+(ch?'':t.off<=0?'amber':'')+'">'+_IC.monstera+'</div><div class="plant-mid"><div class="plant-name">'+_e(t.name)+'</div><div class="plant-meta"><span>'+_e(t.ml)+'</span>'+(t.room?'<span>·</span><span>'+_e(t.room)+'</span>':'')+'</div>'+(t.tip?'<div class="muted-copy" style="font-size:12px;">'+_e(t.tip)+'</div>':'')+'</div><button type="button" class="water-trigger '+tc+'" aria-label="Отметить полив">'+(ch?_CK:_DF)+'</button></div>';
+        if(t.date!==cd){cd=t.date;var lb=t.offFromToday===0?'Сегодня · '+_hd(t.date):t.offFromToday===1?'Завтра · '+_hd(t.date):_hd(t.date);h+='<div class="sitter-day-head">'+_e(lb)+'</div>';}
+        var ch=!!_ss.d[t.key],tc=ch?'done':t.offFromToday<=0?'due':'soon';
+        h+='<div class="plant-card'+(ch?' quiet':'')+'" data-skey="'+_e(t.key)+'"><div class="bot-icon '+(ch?'':t.offFromToday<=0?'amber':'')+'">'+_IC.monstera+'</div><div class="plant-mid"><div class="plant-name">'+_e(t.name)+'</div><div class="plant-meta">'+(t.ml?'<span>'+_e(t.ml)+'</span>':'')+(t.ml&&t.room?'<span>·</span>':'')+(t.room?'<span>'+_e(t.room)+'</span>':'')+'</div>'+(t.tip?'<div class="muted-copy" style="font-size:12px;">'+_e(t.tip)+'</div>':'')+'</div><button type="button" class="water-trigger '+tc+'" aria-label="Отметить полив">'+(ch?_CK:_DF)+'</button></div>';
       });
     }
     h+='<div class="sitter-cta"><div style="font-size:15px;font-weight:700;">Умный график для ваших цветов</div><p class="muted-copy">Роса помогает поливать цветы вовремя и помнит имя каждого — бесплатно и без регистрации.</p><button type="button" class="btn primary sm" id="createOwnGardenBtn">Создать свой сад</button></div>';
     var cv=_g('sitterCanvas');cv.innerHTML=h;
-    var ex=_g('exitSitterPreviewBtn');if(ex)ex.addEventListener('click',function(){_ss.a=false;_rn(false);});
+    var eb=_g('exitSitterPreviewBtn');if(eb)eb.addEventListener('click',function(){_ss.a=false;_rn(false);});
     _g('createOwnGardenBtn').addEventListener('click',function(){if(_w.location.hash)_w.location.hash='';_ss.a=false;_ss.p=false;_rn(false);});
     cv.querySelectorAll('.plant-card[data-skey]').forEach(function(c){
       var k=c.dataset.skey;
@@ -568,13 +641,13 @@
   function _cb(){
     var tg=_w.Telegram&&_w.Telegram.WebApp,bu='https://t.me/'+_0xC.bot+'?start=notify_'+(_S.notifyHour||'09');
     if(tg&&typeof tg.requestWriteAccess==='function'){
-      tg.requestWriteAccess(function(ok){if(ok){_S.tgNotify=true;_sv();_hp('success');_oR(true);_ts('Бот будет напоминать в '+_S.notifyHour+':00');}else _ts('Разрешите сообщения боту, чтобы получать напоминания');});
+      tg.requestWriteAccess(function(ok){if(ok){_S.tgNotify=true;_sv();_hp('success');_oR(true);_ts('Бот @'+_0xC.bot+' будет напоминать в '+_S.notifyHour+':00');}else _ts('Разрешите сообщения боту, чтобы получать напоминания');});
     }else if(_w.RosaAndroid||tg){_ox(bu);}else{_S.tgNotify=true;_sv();_hp('success');_oR(true);_ts('Настроено на '+_S.notifyHour+':00 · откройте бота @'+_0xC.bot);}
   }
   function _oR(ps){
     var t=_td(),up=_S.plants.map(function(p){return{p:p,s:_st(p,t)};}).sort(function(a,b){return a.s.du-b.s.du;}),ev=_ve(_S.vacDays),tb='';
     if(_rt==='bot'){
-      tb='<div class="box-soft">'+(up.length?up.slice(0,4).map(function(x){var d=x.s.du<=0?'Сегодня':x.s.du===1?'Завтра':_hd(x.s.nx);return'<div class="log-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_e(_pt(x.p))+'</span><strong class="tabular" style="color:'+(x.s.du<=0?'var(--amber)':'var(--accent)')+';white-space:nowrap;">'+_e(d)+'</strong></div>';}).join(''):'<span class="muted-copy">Добавьте цветок, чтобы появилось расписание.</span>')+'</div><div class="toggle-row"><span>Напоминания в Telegram</span><button type="button" class="switch '+(_S.tgNotify?'on':'')+'" id="swTgNotify" aria-label="Напоминания в Telegram"></button></div><div class="row between" style="padding:2px;"><span style="font-size:14px;font-weight:600;">Когда писать</span><div class="segmented" id="notifyHourSeg" style="width:196px;"><button type="button" class="seg-btn '+(_S.notifyHour==='09'?'active':'')+'" data-h="09">09:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='13'?'active':'')+'" data-h="13">13:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='19'?'active':'')+'" data-h="19">19:00</button></div></div><button type="button" class="btn primary" id="connectBotBtn">'+_TG+'<span>'+(_tu?'Обновить расписание в боте':'Подключить бота в Telegram')+'</span></button><p class="muted-copy" style="text-align:center;font-size:12px;">Бот пришлёт короткое сообщение в день полива — без лишних календарей</p>';
+      tb='<div class="box-soft">'+(up.length?up.slice(0,4).map(function(x){var d=x.s.du<=0?'Сегодня':x.s.du===1?'Завтра':_hd(x.s.nx);return'<div class="log-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_e(_pt(x.p))+'</span><strong class="tabular" style="color:'+(x.s.du<=0?'var(--amber)':'var(--accent)')+';white-space:nowrap;">'+_e(d)+'</strong></div>';}).join(''):'<span class="muted-copy">Добавьте цветок, чтобы появилось расписание.</span>')+'</div><div class="toggle-row"><span>Напоминания в Telegram</span><button type="button" class="switch '+(_S.tgNotify?'on':'')+'" id="swTgNotify" aria-label="Напоминания в Telegram"></button></div><div class="row between" style="padding:2px;"><span style="font-size:14px;font-weight:600;">Когда писать</span><div class="segmented" id="notifyHourSeg" style="width:196px;"><button type="button" class="seg-btn '+(_S.notifyHour==='09'?'active':'')+'" data-h="09">09:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='13'?'active':'')+'" data-h="13">13:00</button><button type="button" class="seg-btn '+(_S.notifyHour==='19'?'active':'')+'" data-h="19">19:00</button></div></div><button type="button" class="btn primary" id="connectBotBtn">'+_TG+'<span>'+(_tu?'Обновить расписание в боте':'Подключить @'+_0xC.bot)+'</span></button><p class="muted-copy" style="text-align:center;font-size:12px;">Бот пришлёт короткое сообщение в день полива — без лишних календарей</p>';
     }else{
       tb='<div class="pills-scroll" id="vacDaysPills">'+[3,7,14,21].map(function(d){return'<button type="button" class="pill-tab '+(_S.vacDays===d?'active':'')+'" data-d="'+d+'">На '+d+' дн.</button>';}).join('')+'</div><div class="box-soft">'+(ev.length?ev.slice(0,5).map(function(e){return'<div class="log-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong class="tabular" style="color:var(--accent);">'+(e.off===0?'Сегодня':_hd(e.date))+'</strong> · '+_e(e.name)+'</span><span style="color:var(--text-2);white-space:nowrap;">'+_e(e.ml||'')+'</span></div>';}).join('')+(ev.length>5?'<div class="muted-copy" style="font-size:12px;padding-top:2px;">И ещё '+(ev.length-5)+' полив.</div>':''):'<span class="muted-copy">За эти '+_S.vacDays+' дн. полив не понадобится.</span>')+'</div><button type="button" class="btn primary" id="copyVacTextBtn">Скопировать список другу</button><div class="grid-2"><button type="button" class="btn soft sm" id="copyVacLinkBtn">Ссылка-чеклист</button><button type="button" class="btn soft sm" id="previewSitterBtn">Предпросмотр</button></div>';
     }
@@ -609,30 +682,38 @@
     });
   }
   function _oPl(rs){
-    var tl=_tl(),ss=_S.plusLifetime?'Роса Плюс активирован навсегда — спасибо за поддержку!':tl>0?'Пробный Плюс активен · осталось '+tl+' дн.':(rs||'Все функции Росы бесплатны. Подписка снимает единственное ограничение — лимит в '+_0xC.fl+' цветка.');
-    var ct=_S.plusLifetime?'Плюс уже активен':(!_S.trialUsed&&tl===0)?'Попробовать '+_0xC.td+' дней бесплатно':(_spl==='life'?'Оформить навсегда — '+_0xC.plr+' ₽ ('+_0xC.pls+' ⭐)':'Оформить на месяц — '+_0xC.pmr+' ₽ ('+_0xC.pms+' ⭐)');
-    _oS('<div class="row between"><div class="row" style="gap:8px;"><h2 class="sheet-title">Роса Плюс</h2><span class="plus-dot">PRO</span></div><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><p class="muted-copy">'+_e(ss)+'</p><div class="box-soft perk-list">'+['Безлимитное количество цветов и букетов (бесплатно до '+_0xC.fl+')','Все функции уже открыты бесплатно: подкормки, бот, отпуск, история','Один аккаунт для Android-приложения, Telegram Mini App и бота'].map(function(t){return'<div class="perk-item"><span class="perk-check">'+_CS+'</span><span>'+_e(t)+'</span></div>';}).join('')+'</div>'+(!_S.plusLifetime?'<div class="grid-2"><button type="button" class="plan-card '+(_spl==='month'?'selected':'')+'" data-plan="month"><span class="muted-copy" style="font-size:12px;">Месяц</span><span class="plan-price tabular">'+_0xC.pmr+' ₽</span><span class="muted-copy" style="font-size:11.5px;">или '+_0xC.pms+' ⭐ в Telegram</span></button><button type="button" class="plan-card '+(_spl==='life'?'selected':'')+'" data-plan="life"><span class="plan-tag">Выгоднее</span><span class="muted-copy" style="font-size:12px;">Навсегда</span><span class="plan-price tabular">'+_0xC.plr+' ₽</span><span class="muted-copy" style="font-size:11.5px;">или '+_0xC.pls+' ⭐ один раз</span></button></div><button type="button" class="btn primary" id="plusPrimaryCta">'+_e(ct)+'</button><form id="keyForm" class="row" style="margin-top:2px;"><input class="input" id="keyInput" type="text" placeholder="Ключ активации (ROSA-...)" /><button type="submit" class="btn soft sm" style="width:auto;padding:0 14px;">Ввести</button></form>':''));
+    var tl=_tl(),canTrial=!_S.trialUsed&&tl===0;
+    var ss=_S.plusLifetime?'Роса Плюс активирован навсегда — спасибо за поддержку!':tl>0?'Пробный Плюс активен · осталось '+tl+' дн.':(rs||'Все функции Росы бесплатны. Подписка снимает единственное ограничение — лимит в '+_0xC.fl+' цветка.');
+    var starsLabel=_spl==='life'?'Оплатить '+_0xC.pls+' ⭐ навсегда':'Оплатить '+_0xC.pms+' ⭐ за месяц';
+    _oS('<div class="row between"><div class="row" style="gap:8px;"><h2 class="sheet-title">Роса Плюс</h2><span class="plus-dot">PRO</span></div><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><p class="muted-copy">'+_e(ss)+'</p><div class="box-soft perk-list">'+['Безлимитное количество цветов и букетов (бесплатно до '+_0xC.fl+')','Все функции уже открыты бесплатно: подкормки, бот, отпуск, история','Один аккаунт для Telegram Mini App и бота @'+_0xC.bot].map(function(t){return'<div class="perk-item"><span class="perk-check">'+_CS+'</span><span>'+_e(t)+'</span></div>';}).join('')+'</div>'+(!_S.plusLifetime?'<div class="grid-2"><button type="button" class="plan-card '+(_spl==='month'?'selected':'')+'" data-plan="month"><span class="muted-copy" style="font-size:12px;">Месяц</span><span class="plan-price tabular">'+_0xC.pms+' ⭐</span><span class="muted-copy" style="font-size:11.5px;">~'+_0xC.pmr+' ₽ в Telegram</span></button><button type="button" class="plan-card '+(_spl==='life'?'selected':'')+'" data-plan="life"><span class="plan-tag">Выгоднее</span><span class="muted-copy" style="font-size:12px;">Навсегда</span><span class="plan-price tabular">'+_0xC.pls+' ⭐</span><span class="muted-copy" style="font-size:11.5px;">~'+_0xC.plr+' ₽ один раз</span></button></div>'+(canTrial?'<button type="button" class="btn primary" id="plusTrialBtn">Попробовать '+_0xC.td+' дней бесплатно</button><button type="button" class="btn soft" id="plusPayBtn">'+_TG+'<span>'+_e(starsLabel)+'</span></button>':'<button type="button" class="btn primary" id="plusPayBtn">'+_TG+'<span>'+_e(starsLabel)+'</span></button>')+'<form id="keyForm" class="row" style="margin-top:2px;"><input class="input" id="keyInput" type="text" placeholder="Ключ активации (ROSA-...)" /><button type="submit" class="btn soft sm" style="width:auto;padding:0 14px;">Ввести</button></form>':''));
     _d.querySelectorAll('.plan-card').forEach(function(c){c.addEventListener('click',function(){_spl=c.dataset.plan;_hp('light');_oPl(rs);});});
-    var pc=_g('plusPrimaryCta');
-    if(pc)pc.addEventListener('click',function(){
-      if(!_S.trialUsed&&_tl()===0){_S.trialUsed=true;_S.trialUntilYmd=_ad(_td(),_0xC.td-1);_sv();_dr();_hp('success');_cS();_rn(true);_ts('Пробный Роса Плюс активирован на '+_0xC.td+' дней');return;}
-      var u=_spl==='life'?_0xC.payL:_0xC.payM;
-      if(u)_ox(u);else _ox('https://t.me/'+_0xC.bot+'?start=buy_'+_spl);
-    });
+    var tb=_g('plusTrialBtn');
+    if(tb)tb.addEventListener('click',function(){_S.trialUsed=true;_S.trialUntilYmd=_ad(_td(),_0xC.td-1);_sv();_dr();_hp('success');_cS();_rn(true);_ts('Пробный Роса Плюс активирован на '+_0xC.td+' дней');});
+    var pb=_g('plusPayBtn');
+    if(pb)pb.addEventListener('click',function(){_bp(_spl);});
     var kf=_g('keyForm');
     if(kf)kf.addEventListener('submit',function(e){e.preventDefault();if(_vk(_g('keyInput').value)){_S.plusLifetime=true;_sv();_dr();_hp('success');_cS();_rn(true);_ts('Роса Плюс активирован навсегда!');}else _ts('Ключ не подошёл — проверьте символы');});
   }
   function _oM(ps){
     var pl=_ip(),tl=_tl(),st=_S.plusLifetime?'Роса Плюс · Навсегда':tl>0?'Пробный Плюс · '+tl+' дн.':'Роса Плюс';
-    var sd=_S.plusLifetime?'Безлимит цветов и букетов открыт навсегда':tl>0?'Безлимит открыт · можно оформить навсегда':'Сейчас '+_S.plants.length+' из '+_0xC.fl+' · все функции бесплатны';
+    var sd=_S.plusLifetime?'Безлимит цветов и букетов открыт навсегда':tl>0?'Безлимит открыт · можно оформить за Stars':'Сейчас '+_S.plants.length+' из '+_0xC.fl+' · все функции бесплатны';
     var al=_tu?_e(_tu.first_name+(_tu.username?' (@'+_tu.username+')':'')):'Откройте в Telegram для облака и бота';
-    _oS('<div class="row between"><h2 class="sheet-title">Настройки</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><button type="button" class="plus-banner" id="openPlusFromMore"><div><div style="font-size:15px;font-weight:700;">'+_e(st)+'</div><div class="muted-copy" style="font-size:12.5px;">'+_e(sd)+'</div></div><span class="plus-dot">'+(pl?'Открыто':'Подробнее')+'</span></button><div class="box-soft"><div class="row between"><div class="row" style="gap:7px;font-size:14px;font-weight:600;color:var(--blue);">'+_TG+'<span style="color:var(--text);">Аккаунт Telegram</span></div><span class="plus-dot" style="background:'+(_tc?'var(--accent-soft)':'var(--surface-soft)')+';color:'+(_tc?'var(--accent)':'var(--text-2)')+';">'+(_tc?'Синхронизирован':'Локально')+'</span></div><div class="muted-copy" style="font-size:12.5px;">'+al+'</div></div><div class="toggle-row"><span>Тёмная тема</span><button type="button" class="switch '+(_S.theme==='dark'?'on':'')+'" id="swTheme" aria-label="Тёмная тема"></button></div><div class="toggle-row"><span>Звук капли</span><button type="button" class="switch '+(_S.sound?'on':'')+'" id="swSound" aria-label="Звук капли"></button></div><button type="button" class="btn danger sm" id="clearAllBtn">Очистить список цветов</button><div style="text-align:center;font-size:11px;color:var(--text-3);padding-top:2px;">Роса · синхронизация с Telegram</div>',!!ps);
+    var syncLbl=_ta?'Бот + Облако':_tc?'Облако Telegram':'Локально';
+    var syncOn=_ta||_tc;
+    _oS('<div class="row between"><h2 class="sheet-title">Настройки</h2><button type="button" class="icon-close" id="sheetCloseBtn" aria-label="Закрыть">'+_CL+'</button></div><button type="button" class="plus-banner" id="openPlusFromMore"><div><div style="font-size:15px;font-weight:700;">'+_e(st)+'</div><div class="muted-copy" style="font-size:12.5px;">'+_e(sd)+'</div></div><span class="plus-dot">'+(pl?'Открыто':'Подробнее')+'</span></button><div class="box-soft"><div class="row between"><div class="row" style="gap:7px;font-size:14px;font-weight:600;color:var(--blue);">'+_TG+'<span style="color:var(--text);">Аккаунт Telegram</span></div><span class="plus-dot" style="background:'+(syncOn?'var(--accent-soft)':'var(--surface-soft)')+';color:'+(syncOn?'var(--accent)':'var(--text-2)')+';">'+syncLbl+'</span></div><div class="muted-copy" style="font-size:12.5px;">'+al+'</div>'+(syncOn?'<button type="button" class="btn soft sm" id="syncNowBtn">Обновить синхронизацию</button>':'')+'</div><div class="toggle-row"><span>Тёмная тема</span><button type="button" class="switch '+(_S.theme==='dark'?'on':'')+'" id="swTheme" aria-label="Тёмная тема"></button></div><div class="toggle-row"><span>Звук капли</span><button type="button" class="switch '+(_S.sound?'on':'')+'" id="swSound" aria-label="Звук капли"></button></div><button type="button" class="btn danger sm" id="clearAllBtn">Очистить список цветов</button><div style="text-align:center;font-size:11px;color:var(--text-3);padding-top:2px;">Роса · @'+_0xC.bot+'</div>',!!ps);
     _g('openPlusFromMore').addEventListener('click',function(){_oPl();});
+    var snb=_g('syncNowBtn');if(snb)snb.addEventListener('click',function(){_hp('light');_pc(true);});
     _g('swTheme').addEventListener('click',function(){_S.theme=_S.theme==='dark'?'light':'dark';_sv();_rn(false);_oM(true);});
     _g('swSound').addEventListener('click',function(){_S.sound=!_S.sound;_sv();if(_S.sound)_dr();_oM(true);});
     _g('clearAllBtn').addEventListener('click',function(){if(!_S.plants.length){_ts('Список уже пуст');return;}var pv=_sn();_S.plants=[];_S.isDemo=false;_sv();_cS();_rn(false);_ts('Список очищен',function(){_rs(pv);});});
   }
+  function _ak(raw){
+    if(!raw)return;
+    var m=String(raw).match(/(?:key_|key=)([A-Z0-9-]{14,15})/i);
+    if(m&&_vk(m[1])&&!_S.plusLifetime){_S.plusLifetime=true;_sv();_dr();_hp('success');_rn(true);_ts('Роса Плюс активирован навсегда!');}
+  }
   function _hr(){
+    _ak(_w.location.hash||'');
     var m=(_w.location.hash||'').match(/[#&]?care=([^&]+)/);
     if(!m){if(_ss.a&&!_ss.p)_ss.a=false;return;}
     var pl=_dc(m[1]);if(!pl){_ts('Ссылка памятки повреждена');return;}
@@ -640,33 +721,18 @@
     _ss={a:true,p:false,pl:pl,k:k,d:dn};
   }
   function _it(){
-    var ua=navigator.userAgent||'';
-    if(_w.location.search.indexOf('tgWebApp')===-1&&_w.location.hash.indexOf('tgWebApp')===-1&&ua.indexOf('Telegram')===-1)return;
-    var s=_d.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.async=true;
-    s.onload=function(){
-      var tg=_w.Telegram&&_w.Telegram.WebApp;if(!tg)return;
-      tg.ready();tg.expand();
-      if(tg.initDataUnsafe&&tg.initDataUnsafe.user){_tu=tg.initDataUnsafe.user;if(_S.ownerName==='Мой сад'&&_tu.first_name)_S.ownerName='Сад · '+_tu.first_name;}
-      if(tg.colorScheme==='dark'||tg.colorScheme==='light'){_S.theme=tg.colorScheme;_at();}
-      if(tg.CloudStorage&&typeof tg.CloudStorage.getItem==='function'){
-        _tc=true;
-        tg.CloudStorage.getItem('rosa_garden',function(e,v){
-          if(e||!v)return;
-          try{
-            var c=JSON.parse(v);
-            if(c&&Array.isArray(c.plants)&&(_S.isDemo||!_S.plants.length)){
-              _S.plants=c.plants;_S.isDemo=!!c.isDemo;_S.tgNotify=c.tgNotify!==false;
-              if(c.notifyHour)_S.notifyHour=c.notifyHour;if(c.plusLifetime)_S.plusLifetime=true;
-              if(c.trialUsed)_S.trialUsed=true;if(c.trialUntilYmd)_S.trialUntilYmd=c.trialUntilYmd;
-              try{localStorage.setItem(_SK,JSON.stringify(_S));}catch(x){}
-              _rn(false);
-            }
-          }catch(x){}
-        });
-      }
-      if(tg.onEvent)tg.onEvent('themeChanged',function(){if(tg.colorScheme){_S.theme=tg.colorScheme;_at();}});
-    };
-    _d.head.appendChild(s);
+    var tg=_w.Telegram&&_w.Telegram.WebApp;
+    if(!tg||(!tg.initData&&(!tg.platform||tg.platform==='unknown')))return;
+    tg.ready();tg.expand();
+    if(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)_ak(tg.initDataUnsafe.start_param);
+    if(tg.initDataUnsafe&&tg.initDataUnsafe.user){_tu=tg.initDataUnsafe.user;if(_S.ownerName==='Мой сад'&&_tu.first_name)_S.ownerName='Сад · '+_tu.first_name;}
+    if(tg.colorScheme==='dark'||tg.colorScheme==='light'){_S.theme=tg.colorScheme;_at();}
+    if((tg.CloudStorage&&typeof tg.CloudStorage.getItem==='function')||(_0xC.api&&tg.initData)){
+      _pc(false);
+      _d.addEventListener('visibilitychange',function(){if(!_d.hidden)_pc(false);});
+      _w.addEventListener('focus',function(){_pc(false);});
+    }
+    if(tg.onEvent)tg.onEvent('themeChanged',function(){if(tg.colorScheme){_S.theme=tg.colorScheme;_at();}});
   }
   function _in(){
     _it();
